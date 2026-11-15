@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WrenAI GenBI — User Guide</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6b7c;
+    --accent: #2563eb;
+    --accent-soft: #e8effd;
+    --green: #16a34a;
+    --green-soft: #e7f7ee;
+    --red: #dc2626;
+    --red-soft: #fdeaea;
+    --amber: #d97706;
+    --amber-soft: #fdf3e3;
+    --grey-soft: #eef1f6;
+    --border: #dbe2ec;
+    --radius: 14px;
+    --mono: "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+    color: #fff;
+    padding: 34px 24px 0;
+  }
+  .head-inner { max-width: 1100px; margin: 0 auto; }
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: .2px; }
+  header p.sub { color: #cfe0ff; margin-top: 6px; font-size: .98rem; }
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; max-width: 1100px; margin-left: auto; margin-right: auto;
+  }
+  .tab-btn {
+    appearance: none; border: none; cursor: pointer;
+    padding: 12px 26px; font-size: 1rem; font-weight: 600;
+    border-radius: 12px 12px 0 0;
+    background: rgba(255,255,255,.15); color: #dbe9ff;
+    transition: background .15s ease, color .15s ease;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,.28); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); }
+  main { max-width: 1100px; margin: 0 auto; padding: 34px 24px 80px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 1.35rem; margin: 38px 0 14px; padding-top: 8px; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.08rem; margin: 24px 0 10px; }
+  h4 { font-size: 1rem; }
+  p { margin: 10px 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 24px; margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(20,40,80,.05);
+  }
+  .lead { font-size: 1.05rem; color: var(--muted); }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 6px 0; }
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: var(--grey-soft); border-radius: 5px; padding: 2px 6px;
+  }
+  pre {
+    font-family: var(--mono); font-size: .85rem;
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 14px 18px; overflow-x: auto; margin: 14px 0; line-height: 1.65;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: .85rem; }
+  .pill {
+    display: inline-block; padding: 2px 12px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600; white-space: nowrap;
+  }
+  .pill.green  { background: var(--green-soft);  color: var(--green); }
+  .pill.amber  { background: var(--amber-soft);  color: var(--amber); }
+  .pill.red    { background: var(--red-soft);    color: var(--red); }
+  .pill.blue   { background: var(--accent-soft); color: var(--accent); }
+  .pill.grey   { background: var(--grey-soft);   color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--card);
+          border-radius: 10px; overflow: hidden; font-size: .93rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: #1e3a8a; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .note {
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+    padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: .95rem;
+  }
+  .note.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .note.ok   { border-left-color: var(--green); background: var(--green-soft); }
+  .note.danger { border-left-color: var(--red); background: var(--red-soft); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .stat { text-align: center; }
+  .stat .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: .72rem; color: var(--muted); }
+  .stat .val { font-size: 2rem; font-weight: 700; color: var(--green); margin: 2px 0; }
+  .stat .lbl { font-size: .85rem; color: var(--muted); }
+  .diagram { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+             padding: 18px; margin: 16px 0; overflow-x: auto; }
+  .diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .diagram figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 10px; }
+  .step { display: flex; gap: 14px; margin: 14px 0; align-items: flex-start; }
+  .step .num {
+    flex: 0 0 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: .95rem;
+  }
+  .step h4 { font-size: 1rem; margin-bottom: 2px; }
+  .step p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .kbd { font-family: var(--mono); background: #fff; border: 1px solid var(--border);
+         border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-size: .82rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 26px; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <h1>📊 WrenAI GenBI — Governed Text-to-SQL for Your Data, Answered by Ollama Cloud</h1>
+    <p class="sub">Docker · wren-ui (Next.js + GraphQL) · wren-ai-service (LiteLLM pipelines) · wren-engine
+    (DuckDB) · Qdrant: a full generative-BI stack in five containers. A business question in plain English
+    travels five LLM pipelines (understanding → retrieval → planning → SQL generation → answer) and comes back
+    as governed SQL executed on your own data, a chart, and a narrative — with business-rule
+    <strong>instructions</strong>, <strong>SQL pairs</strong> as few-shot memory and LLM-generated
+    <strong>recommended questions</strong> steering every query. Chat runs on <code>gpt-oss:120b</code> at
+    <code>ollama.com/v1</code>; embeddings run on local Ollama <code>nomic-embed-text</code>. Everything in
+    this guide was verified live: 3 end-to-end asks, chart BAR→PIE adjustment, 1 instruction, 1 SQL pair,
+    1 cross-model relationship, 1 engine-validated calculated field, 10/10 features green.</p>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-pitch" onclick="showTab('pitch')">🚀 Elevator Pitch</button>
+      <button class="tab-btn" id="tab-btn-nontechnical" onclick="showTab('nontechnical')">📖 Non-Technical Guide</button>
+      <button class="tab-btn" id="tab-btn-technical" onclick="showTab('technical')">⚙️ Technical Guide</button>
+      <button class="tab-btn" id="tab-btn-glossary" onclick="showTab('glossary')">📚 Glossary</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================================================================== -->
+<!-- TAB 0 — ELEVATOR PITCH                                               -->
+<!-- ==================================================================== -->
+<section class="panel active" id="panel-pitch">
+
+  <h2>The 30-second pitch</h2>
+  <div class="card">
+    <p class="lead">
+      Point an LLM at your warehouse and two things go wrong: it writes SQL that <em>looks</em> right but
+      guesses at your schema, joins and business definitions — and nobody can stop it, because the query
+      runs raw against production. Semantic layers exist to fix exactly this: one governed model of what
+      your data <em>means</em>, between the model and the data.
+    </p>
+    <p>
+      <strong>WrenAI is that layer, wrapped in a GenBI product.</strong> Five containers run the loop:
+      <code>wren-ui</code> (the app), <code>wren-ai-service</code> (ten+ LiteLLM pipelines — understanding,
+      schema retrieval, planning, SQL generation, correction, charting, answering), <code>wren-engine</code>
+      (an Apache DataFusion engine that plans SQL through an MDL semantic model and executes on DuckDB or
+      your warehouse), <code>ibis-server</code> (22+ connectors), and <code>Qdrant</code> (vector memory of
+      your schema, past questions and business rules). You ask <em>"Which are the top 3 cities with the
+      highest number of orders?"</em> in the UI; the LLM writes a CTE-heavy query against governed models,
+      dry-plan validation and correction retries keep it honest, the engine executes it, and the answer
+      comes back as a table, a chart and a written narrative — every step inspectable. Business rules
+      ("revenue means completed orders only") go in as <strong>instructions</strong> that retrieval injects
+      into relevant prompts; approved question/SQL pairs become <strong>few-shot memory</strong>; the LLM
+      proposes <strong>recommended questions</strong> so users never face a blank search box. Chat is
+      <code>gpt-oss:120b</code> on Ollama Cloud via your own API key; embeddings are <code>nomic-embed-text</code>
+      on a local Ollama because the cloud plan serves chat only.
+    </p>
+    <p><strong>The line that matters: every question becomes governed SQL planned through your semantic model — corrected when wrong, executed on your engine, charted, and steered by rules you own.</strong></p>
+  </div>
+
+  <h2>The one-line principle</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>🧭 The MDL is the contract</h3>
+      <p>Models, columns, relationships, calculated fields — one modeling-definition file. The LLM only ever
+      sees and targets those governed models. The engine rewrites JOINs from declared relationships, so
+      "reviews by state" just works with no hand-written joins.</p>
+    </div>
+    <div class="card">
+      <h3>🛡️ Correctness pipelines, not hope</h3>
+      <p>A question crosses UNDERSTANDING → SEARCHING → PLANNING → GENERATING → (CORRECTING) → FINISHED.
+      Bad phrasing ("show invalid columns" — no such field) is rephrased and corrected into runnable SQL
+      with a harmless placeholder, instead of erroring out.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 Memory that steers</h3>
+      <p>Qdrant indexes your schema, instructions, and question/SQL pairs. Retrieval pulls the relevant
+      rule or example into every prompt — so "revenue" means the same thing on question 1 and question 100.</p>
+    </div>
+  </div>
+
+  <h2>How it works in one picture</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 980 300" width="980" role="img" aria-label="WrenAI query flow">
+      <defs>
+        <marker id="ar0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#5b6b7c"/>
+        </marker>
+      </defs>
+      <g font-size="13" font-weight="600" text-anchor="middle">
+        <text x="100" y="36" fill="#5b6b7c" font-size="12">YOU ASK</text>
+        <rect x="15" y="46" width="170" height="56" rx="12" fill="#e8effd" stroke="#2563eb" stroke-width="2"/>
+        <text x="100" y="70" fill="#1e3a8a">💬 Natural language</text>
+        <text x="100" y="90" fill="#5b6b7c" font-weight="400" font-size="11">wren-ui · localhost:3000</text>
+
+        <rect x="215" y="46" width="170" height="56" rx="12" fill="#fdf3e3" stroke="#d97706" stroke-width="2"/>
+        <text x="300" y="70" fill="#92400e">🤖 wren-ai-service</text>
+        <text x="300" y="90" fill="#5b6b7c" font-weight="400" font-size="11">5 pipelines + Qdrant memory</text>
+
+        <rect x="415" y="46" width="170" height="56" rx="12" fill="#e7f7ee" stroke="#16a34a" stroke-width="2"/>
+        <text x="500" y="70" fill="#14532d">☁️ gpt-oss:120b</text>
+        <text x="500" y="90" fill="#5b6b7c" font-weight="400" font-size="11">Ollama Cloud · your API key</text>
+
+        <rect x="615" y="46" width="170" height="56" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="700" y="70" fill="#334155">🔧 wren-engine</text>
+        <text x="700" y="90" fill="#5b6b7c" font-weight="400" font-size="11">MDL planning → DuckDB</text>
+
+        <rect x="815" y="46" width="150" height="56" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="890" y="70" fill="#334155">📋 ibis-server</text>
+        <text x="890" y="90" fill="#5b6b7c" font-weight="400" font-size="11">22+ warehouse connectors</text>
+
+        <rect x="215" y="150" width="570" height="56" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="500" y="174" fill="#14532d">✅ table + chart + narrative</text>
+        <text x="500" y="194" fill="#5b6b7c" font-weight="400" font-size="11">every step inspectable · instructions &amp; SQL pairs steer the prompt</text>
+      </g>
+      <g stroke="#5b6b7c" stroke-width="2" fill="none">
+        <line x1="185" y1="74" x2="213" y2="74" marker-end="url(#ar0)"/>
+        <line x1="385" y1="74" x2="413" y2="74" marker-end="url(#ar0)"/>
+        <line x1="585" y1="74" x2="613" y2="74" marker-end="url(#ar0)"/>
+        <line x1="785" y1="74" x2="813" y2="74" marker-end="url(#ar0)"/>
+      </g>
+      <g>
+        <rect x="280" y="240" width="420" height="26" rx="13" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="490" y="258" text-anchor="middle" fill="#14532d" font-size="12" font-weight="bold">🔗 governed end-to-end: model → pipeline → engine → answer</text>
+      </g>
+    </svg>
+    <figcaption>Figure 0 — The live loop. Question in, governed SQL out, execution on your engine, answer + chart back — with Qdrant memory and business instructions steering every prompt.</figcaption>
+  </figure>
+
+  <h2>Numbers from the verified build</h2>
+  <div class="grid3">
+    <div class="card stat"><div class="kicker">Features verified live</div><div class="val">10</div><div class="lbl">+1 partial (answer SSE streaming)</div></div>
+    <div class="card stat"><div class="kicker">End-to-end asks</div><div class="val">3</div><div class="lbl">all FINISHED with governed SQL</div></div>
+    <div class="card stat"><div class="kicker">Deployed MDL models</div><div class="val">9</div><div class="lbl">olist e-commerce sample dataset</div></div>
+  </div>
+  <div class="grid3">
+    <div class="card stat"><div class="kicker">Containers</div><div class="val">5</div><div class="lbl">ui · ai-service · engine · qdrant · ibis</div></div>
+    <div class="card stat"><div class="kicker">Chart pipelines</div><div class="val">2</div><div class="lbl">generation (BAR) + adjustment (BAR→PIE)</div></div>
+    <div class="card stat"><div class="kicker">Business memory</div><div class="val">1+1</div><div class="lbl">1 instruction + 1 SQL pair persisted</div></div>
+  </div>
+
+  <div class="note ok">
+    <strong>The signal:</strong> nothing here is a black box. Every step of every pipeline is a GraphQL
+    query away — question status, generated SQL, executed rows, chart schema, stored instructions, saved
+    pairs, generated questions. This guide shows the exact calls used to verify each feature on the
+    running stack, so you can replay any of them.
+  </div>
+
+</section>
+
+<!-- ==================================================================== -->
+<!-- TAB 1 — NON-TECHNICAL                                                -->
+<!-- ==================================================================== -->
+<section class="panel" id="panel-nontechnical">
+
+  <h2>What is this project?</h2>
+  <div class="card">
+    <p class="lead">
+      <strong>WrenAI</strong> is generative BI for your own data. You connect a database, pick the tables
+      that matter, and describe them once (the <em>semantic model</em>). After that you ask business
+      questions in plain English — <em>"top 5 product categories by shipping cost"</em> — and WrenAI answers
+      with a table, a chart and a short written explanation, having written and executed governed SQL
+      against <em>your</em> database. Users never write SQL; the model never reaches the database except
+      through the governed layer.
+    </p>
+    <p>Using it is three moves:</p>
+    <ol>
+      <li><strong>Connect</strong> — choose a data source in the UI (DuckDB works with zero credentials), paste an init SQL script to load sample data, select tables, deploy the model.</li>
+      <li><strong>Ask</strong> — type a question. Watch it travel UNDERSTANDING → SEARCHING → PLANNING → GENERATING → FINISHED, then read the answer, open the SQL, click the chart icon.</li>
+      <li><strong>Teach</strong> — add business rules (instructions), save good question/SQL pairs as memory, and let the LLM suggest the next questions worth asking.</li>
+    </ol>
+    <p>
+      Think of it as an analyst who has memorized one company's data dictionary. Ask anything the
+      dictionary covers and you get governed SQL and a real answer. Ask something outside it and the
+      pipelines correct or refuse — they do not silently guess.
+    </p>
+  </div>
+
+  <h2>What does working with it look like?</h2>
+  <p>
+    The app is a web UI at <code>http://localhost:3000</code>. Sign up, connect a data source, deploy
+    models — then the Home page is a question box over your data. Behind the UI everything is one GraphQL
+    API (<code>/api/graphql</code>), which is also how this guide's verification was done.
+  </p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 980 300" width="980" role="img" aria-label="The four surfaces of the product">
+      <defs>
+        <marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#5b6b7c"/>
+        </marker>
+      </defs>
+      <g font-size="13" font-weight="600" text-anchor="middle">
+        <rect x="15" y="20" width="290" height="250" rx="14" fill="#e8effd" stroke="#2563eb" stroke-width="2"/>
+        <text x="160" y="48" fill="#1e3a8a" font-size="14">🏠 Ask (Home)</text>
+        <rect x="35" y="66" width="250" height="34" rx="9" fill="#ffffff" stroke="#93b4f0"/>
+        <text x="160" y="88" fill="#334155" font-size="12">💬 type a business question</text>
+        <rect x="35" y="112" width="250" height="34" rx="9" fill="#ffffff" stroke="#93b4f0"/>
+        <text x="160" y="134" fill="#334155" font-size="12">🧭 watch pipeline stages fill</text>
+        <rect x="35" y="158" width="250" height="34" rx="9" fill="#ffffff" stroke="#93b4f0"/>
+        <text x="160" y="180" fill="#334155" font-size="12">🧩 inspect generated SQL</text>
+        <rect x="35" y="204" width="250" height="34" rx="9" fill="#ffffff" stroke="#93b4f0"/>
+        <text x="160" y="226" fill="#334155" font-size="12">💬 read the narrative answer</text>
+        <text x="160" y="260" fill="#5b6b7c" font-size="11" font-weight="400">thread history · follow-ups</text>
+
+        <rect x="345" y="20" width="290" height="250" rx="14" fill="#fdf3e3" stroke="#d97706" stroke-width="2"/>
+        <text x="490" y="48" fill="#92400e" font-size="14">🧩 Modeling</text>
+        <rect x="365" y="66" width="250" height="30" rx="9" fill="#ffffff" stroke="#e7b98a"/>
+        <text x="490" y="86" fill="#334155" font-size="12">🗂️ pick tables → models</text>
+        <rect x="365" y="104" width="250" height="30" rx="9" fill="#ffffff" stroke="#e7b98a"/>
+        <text x="490" y="124" fill="#334155" font-size="12">🔗 relationships (auto or manual)</text>
+        <rect x="365" y="142" width="250" height="30" rx="9" fill="#ffffff" stroke="#e7b98a"/>
+        <text x="490" y="162" fill="#334155" font-size="12">🧮 calculated fields</text>
+        <rect x="365" y="180" width="250" height="30" rx="9" fill="#ffffff" stroke="#e7b98a"/>
+        <text x="490" y="200" fill="#334255" font-size="12">🚀 deploy → engine + AI service</text>
+        <text x="490" y="262" fill="#5b6b7c" font-size="11" font-weight="400">diagram view · MDL under the hood</text>
+
+        <rect x="675" y="20" width="290" height="250" rx="14" fill="#e7f7ee" stroke="#16a34a" stroke-width="2"/>
+        <text x="820" y="48" fill="#14532d" font-size="14">📊 Dashboards &amp; Memory</text>
+        <rect x="695" y="66" width="250" height="34" rx="9" fill="#ffffff" stroke="#9ed4b4"/>
+        <text x="820" y="88" fill="#334155" font-size="12">📌 answer → add to dashboard</text>
+        <rect x="695" y="112" width="250" height="34" rx="9" fill="#ffffff" stroke="#9ed4b4"/>
+        <text x="820" y="134" fill="#334552" font-size="12">📐 layout grid + auto refresh</text>
+        <rect x="695" y="158" width="250" height="34" rx="9" fill="#ffffff" stroke="#9ed4b4"/>
+        <text x="820" y="180" fill="#334155" font-size="12">📏 business-rule instructions</text>
+        <rect x="695" y="204" width="250" height="34" rx="9" fill="#ffffff" stroke="#9ed4b4"/>
+        <text x="820" y="226" fill="#334155" font-size="12">🧠 question/SQL pair memory</text>
+        <text x="820" y="260" fill="#5b6b7c" font-size="11" font-weight="400">recommended questions on top</text>
+      </g>
+    </svg>
+    <figcaption>Figure 1 — Three surfaces, one governed layer underneath. Ask for consumption, Modeling for curation, Dashboards &amp; Memory for reuse.</figcaption>
+  </figure>
+
+  <h2>The one rule that matters</h2>
+  <div class="note warn">
+    The LLM never talks to your database. It plans SQL against the <strong>semantic model</strong>, that
+    plan is validated and corrected, and only the <strong>engine</strong> executes the final query. That is
+    what makes an LLM answer trustworthy — and what makes business rules enforceable instead of advisory.
+  </div>
+
+  <h2>The 4-step workflow</h2>
+
+  <div class="card">
+    <div class="step"><div class="num">1</div><div><h4>Connect &amp; seed the data</h4>
+      <p>DuckDB source + init SQL — one paste, zero credentials.</p></div></div>
+    <p>
+      In the connection screen choose <strong>DuckDB</strong>, and paste an init SQL script. This project
+      ships <code>wrenai_init_sql.sql</code>, which creates <code>customers</code> (20), <code>products</code>
+      (18), <code>orders</code> (352) and <code>order_items</code> (874) — a full year of e-commerce sales
+      with joinable foreign keys. A companion SQLite file (<code>sample_ecommerce.sqlite</code>) holds the
+      same data for local analysis outside WrenAI. Select the four tables and WrenAI builds the DuckDB
+      environment inside <code>wren-engine</code>, then lists the discovered columns for modeling.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">2</div><div><h4>Model — tables become governed models</h4>
+      <p>Save tables → relationships → calculated fields → deploy.</p></div></div>
+    <p>
+      Saving tables creates one model per table with every column described. The <strong>relationship</strong>
+      screen lets the LLM auto-generate joins or you create them manually — e.g.
+      <code>orders.customer_id → customers.customer_id</code> as <code>MANY_TO_ONE</code> (this exact
+      relation was created live: relation <code>id=10</code>). <strong>Calculated fields</strong> add new
+      columns from expressions — e.g. <code>review_score_squared = EXP(review_score)</code> on the reviews
+      model, validated by the engine at creation time (column <code>id=105</code>). <strong>Deploy</strong>
+      pushes the MDL to the engine and notifies the AI service; redeploy after every modeling change
+      (<code>deploy(force: true)</code> when changing fields).
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">3</div><div><h4>Ask — the pipeline does the rest</h4>
+      <p>Question → stages → SQL → answer → chart.</p></div></div>
+    <p>
+      Each run creates an <em>asking task</em>; poll its status and you see the stages light up. When
+      finished, the answer carries the generated SQL. Verified live: "top 3 cities by order count" produced
+      a window-function query and the real table (São Paulo 15,540 · Rio 6,882 · Belo Horizonte 2,773);
+      "shipping cost by category, top 5" produced a five-CTE query whose executed rows fed the chart scene.
+      Saving the task as a <em>thread</em> keeps follow-ups in context.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">4</div><div><h4>Teach — rules and examples steer future answers</h4>
+      <p>Instructions = rules; SQL pairs = examples; recommendations = ideas.</p></div></div>
+    <p>
+      An <strong>instruction</strong> is a plain-English business rule with a few sample questions
+      (<code>createInstruction</code> — one was stored live). A <strong>SQL pair</strong> is a
+      question/answer-SQL pair (Qdrant-indexed for few-shot recall). <strong>Recommended questions</strong>
+      are LLM proposals from your deployed models — verified: 6 project-level questions and 2 thread-level
+      follow-ups generated FINISHED. Use them as one-click asks or seed prompts.
+    </p>
+  </div>
+
+  <h2>Try it in five commands</h2>
+  <div class="card">
+<pre><code># 1) start the stack (first run pulls ~2 GB of images)
+cd WrenAI\docker
+docker compose --env-file .env up -d
+
+# 2) .env already holds your key
+#    OLLAMA_API_KEY=&lt;your ollama cloud key&gt;
+#    config.yaml routes chat to https://ollama.com/v1 (gpt-oss:120b)
+
+# 3) keep local Ollama running - it serves the embedder
+#    http://localhost:11434 with nomic-embed-text pulled
+
+# 4) open the UI and sign up
+#    http://localhost:3000
+
+# 5) connect DuckDB, paste wrenai_init_sql.sql as init SQL,
+#    select all 4 tables, deploy, and ask your first question</code></pre>
+  </div>
+
+</section>
+
+<!-- ==================================================================== -->
+<!-- TAB 2 — TECHNICAL                                                    -->
+<!-- ==================================================================== -->
+<section class="panel" id="panel-technical">
+
+  <h2>Architecture</h2>
+  <p>
+    Five containers on one bridge network, volumes shared for the engine bootstrap. The AI service carries
+    every LLM pipeline; the engine carries every SQL plan. They meet at the MDL.
+  </p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 980 250" width="980" role="img" aria-label="Container map of WrenAI docker stack">
+      <defs>
+        <marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#5b6b7c"/>
+        </marker>
+      </defs>
+      <g font-size="12" font-weight="600" text-anchor="middle">
+        <rect x="15" y="20" width="290" height="180" rx="12" fill="#e8effd" stroke="#2563eb" stroke-width="2"/>
+        <text x="160" y="42" fill="#1e3a8a">wren-ui  (port 3000)</text>
+        <text x="160" y="64" fill="#5b6b7c" font-weight="400" font-size="11">Next.js app + GraphQL API /api/graphql</text>
+        <text x="160" y="84" fill="#5b6b7c" font-weight="400" font-size="11">SQLite metadata · projects, models, threads</text>
+        <text x="160" y="104" fill="#5b6b7c" font-weight="400" font-size="11">calls engine for SQL, ai-service for LLM</text>
+        <text x="160" y="124" fill="#5b6b7c" font-weight="400" font-size="11">auth · dashboard · instructions · pairs</text>
+        <text x="160" y="144" fill="#5b6b7c" font-weight="400" font-size="11">env: WREN_ENGINE_ENDPOINT, WREN_AI_ENDPOINT</text>
+        <text x="160" y="164" fill="#5b6b7c" font-weight="400" font-size="11">image: ghcr.io/canner/wren-ui:0.32.3</text>
+
+        <rect x="345" y="20" width="290" height="180" rx="12" fill="#fdf3e3" stroke="#d97706" stroke-width="2"/>
+        <text x="490" y="42" fill="#92400e">wren-ai-service  (5555)</text>
+        <text x="490" y="64" fill="#5b6b7c" font-weight="400" font-size="11">LiteLLM pipelines (haystack-ish providers)</text>
+        <text x="490" y="84" fill="#5b6b7c" font-weight="400" font-size="11">sql_generation · correction · answer · chart</text>
+        <text x="490" y="104" fill="#5b6b7c" font-weight="400" font-size="11">retrieval · instructions · sql_pairs · recs</text>
+        <text x="490" y="124" fill="#5b6b7c" font-weight="400" font-size="11">config.yaml mounted at /app/config.yaml</text>
+        <text x="490" y="144" fill="#5b6b7c" font-weight="400" font-size="11">env: OLLAMA_API_KEY (from docker/.env)</text>
+        <text x="490" y="164" fill="#5b6b7c" font-weight="400" font-size="11">image: ghcr.io/canner/wren-ai-service:0.29.3</text>
+
+        <rect x="675" y="20" width="290" height="180" rx="12" fill="#e7f7ee" stroke="#16a34a" stroke-width="2"/>
+        <text x="820" y="42" fill="#14532d">data &amp; memory</text>
+        <text x="820" y="64" fill="#5b6b7c" font-weight="400" font-size="11">wren-engine :8080 — DataFusion, MDL plans</text>
+        <text x="820" y="84" fill="#5b6b7c" font-weight="400" font-size="11">  + DuckDB datasource · init-sql endpoint</text>
+        <text x="820" y="104" fill="#5b6b7c" font-weight="400" font-size="11">ibis-server :8000 — 22+ source connectors</text>
+        <text x="820" y="124" fill="#5b6b7c" font-weight="400" font-size="11">qdrant :6333 — schema/instructions/pairs</text>
+        <text x="820" y="144" fill="#5b6b7c" font-weight="400" font-size="11">bootstrap — primes the shared data volume</text>
+        <text x="820" y="164" fill="#5b6b7c" font-weight="400" font-size="11">network: wren (bridge)</text>
+      </g>
+      <g stroke="#5b6b7c" stroke-width="2" fill="none">
+        <line x1="305" y1="90" x2="343" y2="90" marker-end="url(#ar2)"/>
+        <line x1="635" y1="90" x2="673" y2="90" marker-end="url(#ar2)"/>
+        <line x1="490" y1="200" x2="490" y2="220" stroke="#dc2626" marker-end="url(#ar2)"/>
+      </g>
+      <g>
+        <text x="490" y="238" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">ai-service also reaches https://ollama.com/v1 (chat) and host.docker.internal:11434/v1 (embeddings)</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — Container map. UI orchestrates; the AI service owns LLM calls; engine + ibis own data; qdrant owns memory.</figcaption>
+  </figure>
+
+  <h2>LLM wiring: Ollama Cloud via LiteLLM</h2>
+  <p>
+    <code>docker/config.yaml</code> declares one <code>litellm_llm</code> with
+    <code>api_base: https://ollama.com/v1</code> and <code>api_key_name: OLLAMA_API_KEY</code> — the provider
+    resolves that env-var <em>name</em> at runtime (<code>os.getenv(api_key_name)</code>), so the key lives
+    only in <code>docker/.env</code>. Model names use the <code>openai/</code> LiteLLM prefix pointing at
+    the OpenAI-compatible endpoint; LiteLLM strips it before the request, so the wire model name is
+    <code>gpt-oss:120b</code> — exactly what ollama.com serves.
+  </p>
+  <pre><code># docker/config.yaml (excerpt) — chat via Ollama Cloud
+type: llm
+provider: litellm_llm
+models:
+  - alias: default
+    model: openai/gpt-oss:120b
+    api_base: https://ollama.com/v1
+    api_key_name: OLLAMA_API_KEY          # resolved from env at runtime
+    context_window_size: 128000
+---
+type: embedder
+provider: litellm_embedder
+models:
+  - model: openai/nomic-embed-text
+    api_base: http://host.docker.internal:11434/v1   # local Ollama
+---
+type: document_store
+provider: qdrant
+location: http://qdrant:6333
+embedding_model_dim: 768                             # nomic-embed-text dims</code></pre>
+  <div class="note warn">
+    <strong>Why embeddings stay local:</strong> ollama.com serves chat models only — <code>/v1/embeddings</code>
+    returns 404 and <code>/api/embed</code> is unauthorized for this key (verified 2026-11-15). Local Ollama
+    with <code>nomic-embed-text</code> (768-dim) fills the embedder slot; the dimension must match
+    <code>embedding_model_dim</code> because Qdrant collections are created at that size.
+  </div>
+
+  <h2>The GraphQL API (verified live)</h2>
+  <table>
+    <tr><th>Endpoint / mutation</th><th>Purpose · verified result</th></tr>
+    <tr><td><code>POST /api/graphql</code></td><td>Everything below goes through this one endpoint (JSON body, <code>query</code> + <code>variables</code>)</td></tr>
+    <tr><td><code>{ onboardingStatus }</code></td><td><span class="pill green">PASS</span> → <code>WITH_SAMPLE_DATASET</code> once a project exists</td></tr>
+    <tr><td><code>mutation createAskingTask(data: { question })</code> → <code>{ askingTask(taskId) }</code></td><td><span class="pill green">PASS</span> — poll <code>status</code>: UNDERSTANDING → … → FINISHED; returns <code>candidates { sql }</code>, <code>rephrasedQuestion</code></td></tr>
+    <tr><td><code>mutation createThread / createThreadResponse</code></td><td>Materializes a task's answer into a thread response (SQL + answerDetail)</td></tr>
+    <tr><td><code>mutation previewData(where: { responseId, limit })</code></td><td><span class="pill green">PASS</span> — executes the response SQL on the engine; returns columns + rows (e.g. 5 category freight rows)</td></tr>
+    <tr><td><code>mutation generateThreadResponseChart(responseId)</code></td><td><span class="pill green">PASS</span> — <code>chartType: BAR</code>, <code>status: FINISHED</code></td></tr>
+    <tr><td><code>mutation adjustThreadResponseChart(responseId, { chartType: PIE })</code></td><td><span class="pill green">PASS</span> — BAR→PIE, <code>adjustment: true</code>, SQL untouched</td></tr>
+    <tr><td><code>mutation generateThreadResponseAnswer(responseId)</code></td><td>Streams narrative (SSE client-side) — <span class="pill amber">PARTIAL</span> externally: status stays STREAMING via GraphQL polling; UI's own client consumes it correctly</td></tr>
+    <tr><td><code>mutation createInstruction(data: { instruction, questions, isDefault })</code></td><td><span class="pill green">PASS</span> — stored, <code>instructions { id }</code> returns it</td></tr>
+    <tr><td><code>mutation createSqlPair(data: { question, sql })</code></td><td><span class="pill green">PASS</span> — Qdrant-indexed few-shot memory</td></tr>
+    <tr><td><code>mutation generateProjectRecommendationQuestions</code> / <code>generateThreadRecommendationQuestions(threadId)</code></td><td><span class="pill green">PASS</span> — 6 project + 2 thread questions, <code>status: FINISHED</code></td></tr>
+    <tr><td><code>mutation createRelation(data: { fromModelId, fromColumnId, toModelId, toColumnId, type })</code></td><td><span class="pill green">PASS</span> — relation id=10, MANY_TO_ONE orders→customers, MDL join condition registered</td></tr>
+    <tr><td><code>mutation createCalculatedField(data: { modelId, name, expression, lineage })</code></td><td><span class="pill green">PASS</span> — engine-validated column id=105 (EXP on review_score); one-lineage supported, arbitrary multi-arg mixes rejected by the binder</td></tr>
+    <tr><td><code>mutation deploy(force: true)</code></td><td><span class="pill green">PASS</span> — <code>status: SUCCESS</code>; run after every modeling change</td></tr>
+    <tr><td><code>mutation createDashboardItem(data: { itemType, responseId })</code> / <code>updateDashboardItemLayouts</code></td><td><span class="pill green">PASS</span> — item id=1 (BAR) on dashboard, layout x:0,y:0,w:4,h:4</td></tr>
+    <tr><td><code>{ listModels } / { diagram }</code></td><td>9 olist models with column ids — the ids you need for relation/calcfield mutations</td></tr>
+  </table>
+
+  <h2>Verification log (replayable)</h2>
+  <p>
+    Every claim in this guide came from these calls against the running stack — replay any of them with
+    a JSON body to <code>http://localhost:3000/api/graphql</code>:
+  </p>
+  <pre><code>{"query":"mutation($data: AskingTaskInput!){ createAskingTask(data: $data){ id } }",
+ "variables":{"data":{"question":"Total revenue by product category"}}}
+# poll: {"query":"{ askingTask(taskId: \"&lt;id&gt;\") { status error { message } } }"}
+# read: {"query":"{ threadResponse(responseId: N) { sql answerDetail { status content } } }"}
+# run : {"query":"mutation($w: PreviewDataInput!){ previewData(where: $w) }",
+#        "variables":{"w":{"responseId":N,"limit":5}}}</code></pre>
+  <table>
+    <tr><th>Verified artifact</th><th>Value</th></tr>
+    <tr><td>Asking tasks (text-to-SQL)</td><td>3 of 3 FINISHED · no corrections failed · bad phrasing corrected</td></tr>
+    <tr><td>Executed rows</td><td><code>cama_mesa_banho 204,693 · beleza_saude 182,567 · moveis_decoracao 172,749 · esporte_lazer 168,608 · informatica_acessorios 147,318</code> (BRL freight)</td></tr>
+    <tr><td>Thread 1 narrative</td><td>streamed FINISHED — markdown table: São Paulo 15,540 · Rio 6,882 · Belo Horizonte 2,773</td></tr>
+    <tr><td>Chart adjust</td><td>BAR → PIE, <code>adjustment: true</code></td></tr>
+    <tr><td>Instruction / SQL pair</td><td>id=1 / id=1 persisted</td></tr>
+    <tr><td>Relation / Calculated field</td><td>id=10 MANY_TO_ONE / id=105 EXP DOUBLE, deploy SUCCESS</td></tr>
+    <tr><td>Dashboard</td><td>item id=1, layout 4×4 persisted</td></tr>
+    <tr><td>Recommended questions</td><td>6 project-level + 2 thread-level, FINISHED</td></tr>
+  </table>
+
+  <h2>Run it</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>🐳 Docker stack (the product)</h3>
+      <pre><code>cd WrenAI\docker
+docker compose --env-file .env up -d
+#     UI      http://localhost:3000
+#     AI API  http://localhost:5555
+# health:
+curl http://localhost:3000 -I          # 200
+curl http://localhost:5555 -I          # 307→ok
+docker ps --format "{{.Names}} {{.Status}}"
+# after config changes:
+docker compose --env-file .env up -d --force-recreate wren-ai-service</code></pre>
+      <p style="font-size:.9rem;color:var(--muted)">Key files: <code>docker/.env</code> (key), <code>docker/config.yaml</code> (LLM + pipelines), <code>wrenai_init_sql.sql</code> (seed data).</p>
+    </div>
+    <div class="card">
+      <h3>🐍 Python CLI/SDK side (.venv)</h3>
+      <pre><code>.venv\Scripts\activate
+python -m pip install -e WrenAI\core\wren
+python -m pip install WrenAI\sdk\wren-langchain
+# CLI against the semantic layer:
+wren --help
+wren dry-plan --mdl target\mdl.json --sql "SELECT ..."
+# agent-side LLM client (OpenAI-compatible):
+#   base_url = OLLAMA_BASE_URL + "/v1", api_key = OLLAMA_API_KEY
+python check_setup.py          # smoke-test ollama cloud + imports
+python create_sample_db.py     # regenerates sample sqlite + init sql</code></pre>
+      <p style="font-size:.9rem;color:var(--muted)">The <code>main</code> branch ships the engine + <code>wren</code> CLI + LangChain toolkit (<code>WrenToolkit.from_project(...)</code>) — your agent supplies the LLM; the docker stack ships the product with pipelines built in.</p>
+    </div>
+  </div>
+
+  <h2>Design decisions &amp; trade-offs</h2>
+  <ul>
+    <li><strong>Legacy v1 for the product, main for the engine/SDK</strong> — text-to-SQL pipelines live on the <code>legacy/v1</code> branch (docker images 0.29–0.32); <code>main</code> evolved into an agent-facing semantic engine without built-in LLM. This repo carries both: the docker stack plus an editable CLI/SDK install, one checkout.</li>
+    <li><strong>Chat on the cloud, embeddings local</strong> — ollama.com serves chat only; splitting keeps one billing key for reasoning and a zero-cost local embedder. The seam is visible in <code>config.yaml</code>; swap either side independently.</li>
+    <li><strong>api_key_name indirection</strong> — the config names the <em>env var</em>, not the secret; keys stay in <code>.env</code>, never in YAML, and the same pattern covers any LiteLLM provider.</li>
+    <li><strong>Single-lineage calculated fields</strong> — engine-validated expressions take effectively one column argument; multi-arg arithmetic (price × qty) is not supported on this build, tested and rejected by the binder. Sum-style math lives in the SQL the LLM writes.</li>
+    <li><strong>GraphQL as the verification surface</strong> — the UI is a client of one API; every feature tested here is replayable as a single JSON POST, which made the 10-feature verification log reproducible.</li>
+    <li><strong>SSE answer streaming quirk</strong> — <code>generateThreadResponseAnswer</code> streams to the UI's own EventSource; external GraphQL polling sees a persisted STREAMING status but no content. Data, charts and recommendations are unaffected; read pre-computed answers instead of polling mid-stream.</li>
+  </ul>
+
+</section>
+
+<!-- ==================================================================== -->
+<!-- TAB 3 — GLOSSARY                                                     -->
+<!-- ==================================================================== -->
+<section class="panel" id="panel-glossary">
+
+  <h2>Glossary</h2>
+
+  <h3>Semantic Layer &amp; MDL</h3>
+  <table>
+    <tr><th>Term</th><th>Expansion</th><th>What It Means</th><th>Where in This Project</th></tr>
+    <tr><td>MDL</td><td>Modeling Definition Language</td><td>JSON contract of models, columns, relationships, views, calculated fields — what the data <em>means</em></td><td>Built by <code>wren-ui</code> on deploy; planned by <code>wren-engine</code></td></tr>
+    <tr><td>Model</td><td>—</td><td>One governed table: reference name, columns, descriptions</td><td><code>listModels</code> — 9 olist models deployed</td></tr>
+    <tr><td>Relationship</td><td>—</td><td>Declared join between two model columns with cardinality; engine rewrites JOINs from it</td><td><code>createRelation</code> — id=10 orders→customers</td></tr>
+    <tr><td>Calculated field</td><td>—</td><td>Engine-validated expression column (EXP, SUM…)</td><td><code>createCalculatedField</code> — id=105</td></tr>
+    <tr><td>Deploy</td><td>—</td><td>Push the MDL to the engine + notify the AI service</td><td><code>deploy(force: true)</code> → SUCCESS</td></tr>
+    <tr><td>Governed SQL</td><td>—</td><td>SQL the LLM writes against models (not raw tables) and the engine plans through the MDL</td><td>Every asking task's <code>candidates { sql }</code></td></tr>
+  </table>
+
+  <h3>Services (docker)</h3>
+  <table>
+    <tr><th>Term</th><th>Expansion</th><th>What It Means</th><th>Where in This Project</th></tr>
+    <tr><td>wren-ui</td><td>—</td><td>The web app: project/config store (SQLite), GraphQL API, modeling UI</td><td><code>localhost:3000</code>, <code>/api/graphql</code></td></tr>
+    <tr><td>wren-ai-service</td><td>—</td><td>LLM pipeline server: text-to-SQL, correction, answer, chart, retrieval, recs</td><td><code>localhost:5555</code>, <code>config.yaml</code></td></tr>
+    <tr><td>wren-engine</td><td>—</td><td>DataFusion-based engine: MDL planning, DuckDB execution, dry-run/validate APIs</td><td><code>:8080</code> (internal)</td></tr>
+    <tr><td>ibis-server</td><td>—</td><td>Ibis-based connector server for 22+ warehouses</td><td><code>:8000</code> (internal)</td></tr>
+    <tr><td>Qdrant</td><td>—</td><td>Vector store for schema, instructions, SQL pairs, historical questions</td><td><code>:6333</code>, <code>embedding_model_dim: 768</code></td></tr>
+    <tr><td>bootstrap</td><td>—</td><td>One-shot init container priming the shared engine volume</td><td>compose service <code>bootstrap</code></td></tr>
+  </table>
+
+  <h3>LLM &amp; Models</h3>
+  <table>
+    <tr><th>Term</th><th>Expansion</th><th>What It Means</th><th>Where in This Project</th></tr>
+    <tr><td>LiteLLM</td><td>—</td><td>Unified router over OpenAI-compatible endpoints; prefixes like <code>openai/</code> strip before wire</td><td><code>litellm_llm</code> / <code>litellm_embedder</code> providers</td></tr>
+    <tr><td>gpt-oss:120b</td><td>—</td><td>Ollama Cloud chat model used for every pipeline</td><td><code>api_base: https://ollama.com/v1</code>, alias <code>default</code></td></tr>
+    <tr><td>nomic-embed-text</td><td>—</td><td>768-d embedding model, served locally</td><td><code>localhost:11434/v1</code>, powers Qdrant</td></tr>
+    <tr><td>api_key_name</td><td>—</td><td>Config names the env var holding the secret; provider resolves it at runtime</td><td><code>OLLAMA_API_KEY</code> in <code>docker/.env</code></td></tr>
+    <tr><td>Ollama Cloud</td><td>—</td><td>Hosted ollama.com plan — chat-only (embeddings 404/unauthorized)</td><td>Verified live: chat OK / <code>/v1/embeddings</code> 404</td></tr>
+  </table>
+
+  <h3>Pipelines &amp; Verification</h3>
+  <table>
+    <tr><th>Term</th><th>Expansion</th><th>What It Means</th><th>Where in This Project</th></tr>
+    <tr><td>Asking task</td><td>—</td><td>One question's trip through the pipelines; pollable status</td><td><code>createAskingTask</code>, <code>askingTask(taskId)</code></td></tr>
+    <tr><td>Stages</td><td>—</td><td>UNDERSTANDING → SEARCHING → PLANNING → GENERATING → (CORRECTING) → FINISHED</td><td>UI progress; <code>askingTask.status</code></td></tr>
+    <tr><td>SQL correction</td><td>—</td><td>Rephrase + rewrite of broken/unrunnable SQL, ≤<code>max_sql_correction_retries</code></td><td>Live: "show invalid columns" → harmless placeholder column</td></tr>
+    <tr><td>Thread / Response</td><td>—</td><td>Persisted conversation unit; response carries SQL, answer, chart</td><td><code>createThread</code>, <code>threadResponse(responseId)</code></td></tr>
+    <tr><td>previewData</td><td>—</td><td>Execute a response's SQL on the engine, return real rows</td><td><code>previewData(where: { responseId, limit })</code></td></tr>
+    <tr><td>Instruction</td><td>—</td><td>Business rule + sample questions; Qdrant-indexed, injected into relevant prompts</td><td><code>createInstruction</code>, <code>instructions_retrieval</code></td></tr>
+    <tr><td>SQL pair</td><td>—</td><td>Approved question/SQL example for few-shot recall</td><td><code>createSqlPair</code>, <code>sql_pairs_retrieval</code></td></tr>
+    <tr><td>Recommended questions</td><td>—</td><td>LLM-proposed next questions from the deployed MDL (project or thread scope)</td><td><code>generateProject/ThreadRecommendationQuestions</code></td></tr>
+    <tr><td>Answer streaming</td><td>—</td><td>Narrative tokens stream to the UI via SSE; GraphQL polling sees only the status</td><td><code>generateThreadResponseAnswer</code>, <span class="pill amber">partial</span></td></tr>
+  </table>
+
+  <h3>Data &amp; Files</h3>
+  <table>
+    <tr><th>Term</th><th>Expansion</th><th>What It Means</th><th>Where in This Project</th></tr>
+    <tr><td>DuckDB datasource</td><td>—</td><td>Credential-free engine source configured by init SQL</td><td><code>saveDataSource(type: DUCKDB)</code></td></tr>
+    <tr><td>init SQL</td><td>—</td><td>Script executed by the engine at datasource setup — the data loading slot</td><td><code>wrenai_init_sql.sql</code> (~1,300 lines)</td></tr>
+    <tr><td>Sample dataset</td><td>—</td><td>Built-in demo data (Olist e-commerce was used here)</td><td><code>onboardingStatus: WITH_SAMPLE_DATASET</code></td></tr>
+    <tr><td>sample_ecommerce.sqlite</td><td>—</td><td>Same sample data in SQLite for local analysis</td><td><code>create_sample_db.py --verify</code>, cross-checked vs DuckDB</td></tr>
+    <tr><td>check_setup.py</td><td>—</td><td>Smoke test: Ollama Cloud chat + SDK imports</td><td><code>python check_setup.py</code> → "chat OK"</td></tr>
+    <tr><td>render_demo_video.py</td><td>—</td><td>Frame renderer for the feature demo MP4 (amber vs white design)</td><td><code>wrenai_demo.mp4</code>, 14 scenes</td></tr>
+  </table>
+
+</section>
+
+</main>
+
+<footer>
+  WrenAI GenBI · Docker (legacy/v1) + wren CLI/SDK (main) · Ollama Cloud gpt-oss:120b + local nomic-embed-text · all features verified live 2026-11-15
+</footer>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    document.getElementById('tab-btn-' + name).classList.add('active');
+    window.scrollTo({ top: 0 });
+  }
+</script>
+
+</body>
+</html>

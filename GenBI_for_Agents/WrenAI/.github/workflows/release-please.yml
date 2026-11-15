@@ -1,0 +1,187 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    if: ${{ github.repository == 'Canner/WrenAI' }}
+    runs-on: ubuntu-latest
+    outputs:
+      wren-core-py--release_created: ${{ steps.release.outputs['core/wren-core-py--release_created'] }}
+      wren-core-py--tag_name: ${{ steps.release.outputs['core/wren-core-py--tag_name'] }}
+      wren-core-py--version: ${{ steps.release.outputs['core/wren-core-py--version'] }}
+      wren--release_created: ${{ steps.release.outputs['core/wren--release_created'] }}
+      wren--tag_name: ${{ steps.release.outputs['core/wren--tag_name'] }}
+      wren--version: ${{ steps.release.outputs['core/wren--version'] }}
+      wren-core-wasm--release_created: ${{ steps.release.outputs['core/wren-core-wasm--release_created'] }}
+      wren-core-wasm--tag_name: ${{ steps.release.outputs['core/wren-core-wasm--tag_name'] }}
+      wren-core-wasm--version: ${{ steps.release.outputs['core/wren-core-wasm--version'] }}
+      wren-langchain--release_created: ${{ steps.release.outputs['sdk/wren-langchain--release_created'] }}
+      wren-langchain--tag_name: ${{ steps.release.outputs['sdk/wren-langchain--tag_name'] }}
+      wren-langchain--version: ${{ steps.release.outputs['sdk/wren-langchain--version'] }}
+      wren-pydantic--release_created: ${{ steps.release.outputs['sdk/wren-pydantic--release_created'] }}
+      wren-pydantic--tag_name: ${{ steps.release.outputs['sdk/wren-pydantic--tag_name'] }}
+      wren-pydantic--version: ${{ steps.release.outputs['sdk/wren-pydantic--version'] }}
+      # The three Rust core crates share one version via the linked-versions
+      # plugin and release together, so gating on wren-semantic-core covers all.
+      wren-semantic-core--release_created: ${{ steps.release.outputs['core/wren-core--release_created'] }}
+      wren-semantic-core--tag_name: ${{ steps.release.outputs['core/wren-core--tag_name'] }}
+      wren-semantic-core--version: ${{ steps.release.outputs['core/wren-core--version'] }}
+      wren-context-loader--release_created: ${{ steps.release.outputs['core/wren-context-loader--release_created'] }}
+      wren-context-loader--tag_name: ${{ steps.release.outputs['core/wren-context-loader--tag_name'] }}
+      wren-context-loader--version: ${{ steps.release.outputs['core/wren-context-loader--version'] }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # The linked-versions plugin hard-codes the group PR title as
+      # "release wren-rust-core libraries" and ignores
+      # group-pull-request-title-pattern, so add the shared version here to
+      # match the other release PRs. The title still parses under
+      # release-please's default pattern when the PR is merged. A failure here
+      # must not skip the publish jobs that need this one.
+      - name: Add version to wren-rust-core release PR title
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_BRANCH: release-please--branches--main--groups--wren-rust-core
+        run: |
+          pr=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            exit 0
+          fi
+          version=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$REPO/contents/.release-please-manifest.json?ref=$HEAD_BRANCH" \
+            --jq '."core/wren-core" // empty')
+          if [ -z "$version" ]; then
+            echo "::error::core/wren-core missing from the manifest on $HEAD_BRANCH"
+            exit 1
+          fi
+          gh api -X PATCH "repos/$REPO/pulls/$pr" -f title="chore(main): release wren-rust-core $version" --silent
+
+  publish-wren-core-py:
+    needs: release-please
+    if: needs.release-please.outputs['wren-core-py--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-core-py.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-core-py--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-core-py--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  # After wren-core-py is published, relock the downstream core/wren SDK against
+  # the new engine binding and open a PR. Runs only if publish-wren-core-py
+  # succeeded, so we never bump to a version that failed to publish.
+  sync-wren-core-py-lock:
+    needs: [release-please, publish-wren-core-py]
+    if: needs.release-please.outputs['wren-core-py--release_created'] == 'true'
+    uses: ./.github/workflows/sync-wren-core-py-lock.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-core-py--version'] }}
+    permissions:
+      contents: write
+      pull-requests: write
+
+  publish-wren:
+    needs: release-please
+    if: needs.release-please.outputs['wren--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  publish-wren-core-wasm:
+    needs: release-please
+    if: needs.release-please.outputs['wren-core-wasm--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-core-wasm.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-core-wasm--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-core-wasm--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  # release-please outputs come from conventional-commit aggregation, not from
+  # untrusted issue/PR event payloads, so direct ${{ ... }} interpolation is
+  # safe here. Same pattern as the publish jobs above.
+  publish-wren-langchain:
+    needs: release-please
+    if: needs.release-please.outputs['wren-langchain--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-langchain.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-langchain--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-langchain--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  publish-wren-pydantic:
+    needs: release-please
+    if: needs.release-please.outputs['wren-pydantic--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-pydantic.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-pydantic--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-pydantic--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  # Publishes wren-manifest-macro, wren-core-base, and wren-semantic-core to
+  # crates.io bottom-up in one run. The three crates are linked to a single
+  # version, so a release always bumps all three together — gating on the
+  # wren-semantic-core output is sufficient.
+  publish-wren-crates:
+    needs: release-please
+    if: needs.release-please.outputs['wren-semantic-core--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-crates.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-semantic-core--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-semantic-core--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  # The context loader releases on its own cadence. It depends on
+  # wren-core-base by path with a version requirement, so the version it names
+  # must already be on crates.io when this runs.
+  publish-wren-context-loader:
+    needs: release-please
+    if: needs.release-please.outputs['wren-context-loader--release_created'] == 'true'
+    uses: ./.github/workflows/publish-wren-context-loader.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-context-loader--version'] }}
+      tag_name: ${{ needs.release-please.outputs['wren-context-loader--tag_name'] }}
+    permissions:
+      contents: read
+      id-token: write
+
+  # wren-core-py and wren-core-wasm depend on the core crates by path, so
+  # release-please never attributes an engine change to them and they would
+  # otherwise never release. Relock them against the new core version and open a
+  # PR whose fix commit gives them a release line. Deliberately not gated on
+  # publish-wren-crates: a crates.io publish failure should not also keep the
+  # engine change out of PyPI and npm.
+  release-bindings-after-core:
+    needs: release-please
+    if: needs.release-please.outputs['wren-semantic-core--release_created'] == 'true'
+    uses: ./.github/workflows/release-bindings-after-core.yml
+    with:
+      version: ${{ needs.release-please.outputs['wren-semantic-core--version'] }}
+    permissions:
+      contents: write
+      pull-requests: write

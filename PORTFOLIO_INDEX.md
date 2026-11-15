@@ -10,6 +10,7 @@ This portfolio demonstrates practical AI engineering across:
 4. **Applied AI** — document intelligence, computer vision, voice pipelines, maintenance decision support
 5. **NLP & Machine Learning** — classical supervised NLP
 6. **Agent Observability & Evaluation** — LLM-agent tracing, span-based judges, convergence and A/B experiments
+7. **Generative BI** — governed text-to-SQL through a semantic layer (MDL), question/SQL memory, chart generation
 
 ---
 
@@ -417,6 +418,27 @@ Invoice PDF → PyMuPDF text (quality-graded) → Tesseract OCR fallback (image-
 
 ---
 
+
+---
+
+# 7. Generative BI
+
+## 21. GenBI for Agents — Governed Text-to-SQL BI with WrenAI + Ollama Cloud
+
+**Folder:** [`GenBI_for_Agents/`](./GenBI_for_Agents/) · **User guide:** [`WrenAI_Userguide.html`](./GenBI_for_Agents/WrenAI_Userguide.html)
+
+**Purpose:** A generative-BI workspace running the full WrenAI production stack (five containers: wren-ui, wren-ai-service, wren-engine, ibis-server, Qdrant) on Ollama Cloud, verified live end-to-end through the GraphQL API.
+
+**Focus:** Governed text-to-SQL — the LLM only ever plans SQL against the semantic model (MDL); the engine executes. Business rules are enforceable instructions, not prompt advice.
+
+**Technologies:** WrenAI (wren-ui · wren-ai-service · wren-engine · ibis-server) · DuckDB · MDL · LiteLLM · Ollama Cloud gpt-oss:120b · local nomic-embed-text · Qdrant · GraphQL · Docker Compose
+
+**Demonstrates:** Semantic-layer modeling, the 5-stage pipeline lifecycle, Qdrant-indexed memory (instructions + SQL pairs), replayable GraphQL verification, deterministic sample e-commerce data, and wren CLI / WrenToolkit SDK for agent integration.
+
+**How it differs:** BI correctness by construction — the MDL is the contract between LLM and data, correction retries replace hope. Every verified feature is inspectable and replayable via one GraphQL endpoint.
+
+---
+
 # Differentiation Matrix
 
 | Project | Primary Differentiator |
@@ -439,6 +461,7 @@ Invoice PDF → PyMuPDF text (quality-graded) → Tesseract OCR fallback (image-
 | Research Voice Agent | Voice/multimodal AI pipeline |
 | MaintAI | Sensor validation + decision model + deterministic policy + grounded explanations |
 | VisionFlow | Detection + tracking + counting discipline with auditable sidecar replay |
+| GenBI for Agents | Governed text-to-SQL: MDL semantic layer is the LLM-data contract; every feature replayable via GraphQL |
 | Agent Evaluation Labs | Traced agent runs graded by LLM judges + code evals, with A/B prompt comparison |
 | Sentiment Analysis | Classical NLP/ML |
 
@@ -460,7 +483,8 @@ Invoice PDF → PyMuPDF text (quality-graded) → Tesseract OCR fallback (image-
 | Computer Vision | Ultralytics YOLO11, ByteTrack, BoT-SORT, OpenCV |
 | Backend | FastAPI |
 | UI | Streamlit, React, Vanilla JavaScript |
-| Databases | SQLite, ChromaDB, Qdrant, Neo4j |
+| Databases | SQLite, ChromaDB, Qdrant, Neo4j, DuckDB |
+| Generative BI | WrenAI, MDL, wren-engine, ibis-server, GraphQL, Docker Compose |
 | Classical NLP | scikit-learn, NLTK, spaCy |
 
 > Per `instructions.md` §19, every technology above must be re-verified against actual project code during Phase 3 before final publication.

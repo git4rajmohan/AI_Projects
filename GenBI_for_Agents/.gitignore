@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+.env.local
+*.db
+*.sqlite
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+demo_frames/
+wrenai_demo.mp4

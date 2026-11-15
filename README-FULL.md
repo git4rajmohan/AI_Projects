@@ -1,13 +1,13 @@
-﻿﻿﻿Languages: **English** | [日本語](https://github.com/git4rajmohan/AI_Projects/blob/main/README-FULL_ja.md)
+﻿﻿Languages: **English** | [日本語](https://github.com/git4rajmohan/AI_Projects/blob/main/README-FULL_ja.md)
 
 ---
 # AI / ML Engineering Portfolio
 
-A collection of 20 practical AI/ML projects demonstrating agentic AI, multi-agent orchestration, A2A interoperability, RAG, knowledge engineering, AI safety, document intelligence, vision, voice AI, agent observability and classical NLP/ML.
+A collection of 21 practical AI/ML projects demonstrating agentic AI, multi-agent orchestration, A2A interoperability, RAG, knowledge engineering, AI safety, document intelligence, generative BI, vision, voice AI, agent observability and classical NLP/ML.
 
 ## Portfolio Map
 
-6 categories · 20 projects
+6 categories · 21 projects
 
 | Category | Projects | Key Technologies |
 |---|---:|---|
@@ -15,6 +15,7 @@ A collection of 20 practical AI/ML projects demonstrating agentic AI, multi-agen
 | 📚 [RAG & Knowledge Engineering](./02-RAG-Knowledge/) | 5 | LangGraph, LlamaIndex, ChromaDB, Qdrant, Neo4j |
 | 🛡️ [AI Safety & Quality Engineering](./03-AI-Safety-Quality/) | 2 | NeMo Guardrails, LLM Judges, PII Detection |
 | 🏭 [Applied AI](./04-Applied-AI/) | 4 | OCR, Document AI, Voice AI, Vision, FastAPI |
+| 📊 [Generative BI](./GenBI_for_Agents/) | 1 | WrenAI, MDL, DuckDB, Ollama Cloud, LiteLLM, Qdrant |
 | 🧠 [NLP & Machine Learning](./05-NLP-Machine-Learning/) | 1 | scikit-learn, NLTK, spaCy |
 | 📊 [Agent Observability & Evaluation](./04-Applied-AI/Agent-Evaluation-Labs/) | 1 | Arize Phoenix, OpenTelemetry, LLM-as-a-Judge |
 
@@ -26,6 +27,7 @@ A collection of 20 practical AI/ML projects demonstrating agentic AI, multi-agen
 - 📏 LLM/RAG evaluation and quality engineering
 - 🛡️ AI safety and prompt-injection defenses
 - 📄 Document intelligence and validation workflows
+- 📊 Generative BI — governed text-to-SQL over a semantic layer (WrenAI)
 - 🎙️ Voice and multimodal AI pipelines
 - 🧠 Classical NLP and machine-learning systems
 
@@ -79,6 +81,7 @@ A collection of 20 practical AI/ML projects demonstrating agentic AI, multi-agen
 | [Research Voice Agent](./04-Applied-AI/Research-Voice-Agent/) | Agents plan, tools act → finished podcast | Google ADK, Ollama gpt-oss:120b, edge-tts, faster-whisper |
 | [MaintAI Decision Platform](./04-Applied-AI/DecisionModelDemo/) | Decision models classify, policy decides, LLM explains | Streamlit, SQLite, Ollama TEV1, scikit-learn |
 | [VisionFlow Video Analytics](./04-Applied-AI/VisionFlow/) | YOLO11 detection + tracking + counting discipline | Ultralytics YOLO11, ByteTrack/BoT-SORT, OpenCV |
+| [GenBI for Agents](./GenBI_for_Agents/) | Governed text-to-SQL: semantic layer plans, LLM reasons, engine executes | WrenAI, DuckDB, Ollama Cloud gpt-oss:120b, LiteLLM, Qdrant |
 
 ### 🧠 NLP & Machine Learning
 
@@ -147,6 +150,9 @@ FastAPI · Streamlit · React · SQLite
 
 ### Looking for Applied AI?
 - [DocFlow Document Intelligence](./04-Applied-AI/DocFlow-Document-Intelligence/) · [Research Voice Agent](./04-Applied-AI/Research-Voice-Agent/) · [MaintAI Decision Platform](./04-Applied-AI/DecisionModelDemo/) · [VisionFlow Video Analytics](./04-Applied-AI/VisionFlow/)
+
+### Looking for Generative BI / Text-to-SQL?
+- [GenBI for Agents](./GenBI_for_Agents/)
 
 ### Looking for Classical NLP/ML?
 - [Sentiment Analysis](./05-NLP-Machine-Learning/Sentiment-Analysis/)

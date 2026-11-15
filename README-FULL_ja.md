@@ -3,11 +3,11 @@
 ---
 # AI / ML エンジニアリング・ポートフォリオ
 
-エージェント AI、マルチエージェント・オーケストレーション、A2A 相互運用性、RAG、ナレッジエンジニアリング、AI セーフティ、ドキュメントインテリジェンス、コンピュータビジョン、音声 AI、Agent オブザーバビリティ、古典的な NLP/ML を扱う、実践的な AI/ML プロジェクト 20 件のコレクションです。
+エージェント AI、マルチエージェント・オーケストレーション、A2A 相互運用性、RAG、ナレッジエンジニアリング、AI セーフティ、ドキュメントインテリジェンス、コンピュータビジョン、音声 AI、生成 BI、Agent オブザーバビリティ、古典的な NLP/ML を扱う、実践的な AI/ML プロジェクト 21 件のコレクションです。
 
 ## ポートフォリオ・マップ
 
-6 カテゴリ · 20 プロジェクト
+6 カテゴリ · 21 プロジェクト
 
 | カテゴリ | プロジェクト数 | 主な技術 |
 |---|---:|---|
@@ -17,6 +17,7 @@
 | 🏭 [応用 AI (Applied AI)](./04-Applied-AI/) | 4 | OCR, ドキュメント AI, 音声 AI, コンピュータビジョン, FastAPI |
 | 🧠 [NLP & 機械学習](./05-NLP-Machine-Learning/) | 1 | scikit-learn, NLTK, spaCy |
 | 📊 [Agent オブザーバビリティ & 評価](./04-Applied-AI/Agent-Evaluation-Labs/README.ja.md) | 1 | Arize Phoenix, OpenTelemetry, LLM-as-a-Judge |
+| 📊 [生成 BI (Generative BI)](./GenBI_for_Agents/) | 1 | WrenAI, MDL, DuckDB, Ollama Cloud, LiteLLM, Qdrant |
 
 ## 構築できること
 
@@ -26,6 +27,7 @@
 - 📏 LLM/RAG 評価と品質エンジニアリング
 - 🛡️ AI セーフティとプロンプトインジェクション防御
 - 📄 ドキュメントインテリジェンスと検証ワークフロー
+- 📊 生成 BI — セマンティックレイヤー上のガバナンス付き text-to-SQL (WrenAI)
 - 🎙️ 音声・マルチモーダル AI パイプライン
 - 🧠 古典的 NLP・機械学習システム
 
@@ -79,6 +81,7 @@
 | [リサーチ音声エージェント](./04-Applied-AI/Research-Voice-Agent/README.ja.md) | エージェントが計画し、ツールが動いてポッドキャスト化 | Google ADK, Ollama gpt-oss:120b, edge-tts, faster-whisper |
 | [MaintAI 意思決定プラットフォーム](./04-Applied-AI/DecisionModelDemo/README.ja.md) | 決定モデルが分類し、ポリシーが判定し、LLM が説明 | Streamlit, SQLite, Ollama TEV1, scikit-learn |
 | [VisionFlow 動画分析](./04-Applied-AI/VisionFlow/README.ja.md) | YOLO11 検出 + 追跡 + カウント規律 | Ultralytics YOLO11, ByteTrack/BoT-SORT, OpenCV |
+| [GenBI for Agents](./GenBI_for_Agents/) | ガバナンス付き text-to-SQL: セマンティックレイヤーが計画し、LLM が推論し、エンジンが実行 | WrenAI, DuckDB, Ollama Cloud gpt-oss:120b, LiteLLM, Qdrant |
 
 ### 🧠 NLP & 機械学習
 
@@ -150,6 +153,9 @@ FastAPI · Streamlit · React · SQLite
 
 ### 古典的 NLP/ML をお探しですか？
 - [感情分析](./05-NLP-Machine-Learning/Sentiment-Analysis/README.ja.md)
+
+### 生成 BI / Text-to-SQL をお探しですか？
+- [GenBI for Agents](./GenBI_for_Agents/)
 
 ### Agent オブザーバビリティと評価をお探しですか？
 - [Agent Evaluation Labs](./04-Applied-AI/Agent-Evaluation-Labs/README.ja.md)
