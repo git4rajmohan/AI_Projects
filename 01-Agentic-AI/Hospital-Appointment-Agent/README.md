@@ -31,7 +31,11 @@ The LLM turns free-form text into structured intent. Python code makes every app
 
 ## Demo Video
 
-[![Hospital Appointment Scheduler Demo](https://img.youtube.com/vi/sgDtnwn00KU/0.jpg)](https://youtu.be/sgDtnwn00KU)
+<p align="center">
+  <a href="https://youtu.be/sgDtnwn00KU">
+    <img src="https://img.youtube.com/vi/sgDtnwn00KU/maxresdefault.jpg" width="720" alt="Hospital Appointment Scheduler demo video">
+  </a>
+</p>
 
 ## Features
 
