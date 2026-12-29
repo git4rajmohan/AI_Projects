@@ -1,59 +1,63 @@
-言語 / Languages: [English](README.md) | **日本語**
+<div align="center">
 
----
+<img src="docs/logo.svg" width="72" height="72" alt="Clinic check-in logo">
 
-# 🏥 病院予約スケジューラ & 確認ボット
+# 病院予約スケジューラ & 確認ボット
 
-> [AI_Projects](../README.md) ショーケース — AI/ML プロジェクトの厳選コレクションの一部です。
-
-**LangChain (LCEL)**、**FastAPI**、**Pydantic** で構築された軽量かつ決定論的なバックエンド。患者からの予約リクエストを処理し、会話形式の予約と管理画面を備えた単一ファイルの Web コンソールを提供します。
-
-
-## デモ動画
-
-[![Hospital Appointment Scheduler Demo](https://img.youtube.com/vi/sgDtnwn00KU/0.jpg)](https://youtu.be/sgDtnwn00KU)
-
-## なぜこのプロジェクトが存在するのか
-
-LLM が自由形式の自然言語から構造化された意図を抽出し、実際の予約判断 — カレンダー ルール、スロット選択、確認処理 — は決定論的な Python コードが担う仕組みを実証します。AI がビジネス上の判断を下すことはありません。
+クリニック向けの決定論的な予約サービス。**LangChain (LCEL)** が意図を抽出し、**FastAPI + Pydantic** が予約ロジックを実行します。フロントには単一ファイルのチェックイン コンソールを備えています。
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LangChain](https://img.shields.io/badge/%F0%9F%A6%9C%EF%B8%8F%E2%83%A3LangChain-LCEL-green)](https://python.langchain.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-LCEL-green)](https://python.langchain.com/)
 [![Ollama](https://img.shields.io/badge/LLM-Ollama%20Cloud-white?logo=ollama)](https://ollama.com/)
 [![Twilio](https://img.shields.io/badge/SMS-Twilio-red?logo=twilio&logoColor=white)](https://www.twilio.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[English](README.md) | 日本語
+
+</div>
+
+> [AI_Projects](../README.md) ショーケース — AI/ML プロジェクトの厳選コレクションの一部です。
+
+LLM は自由形式のテキストを構造化された意図に変換します。予約に関する判断 — カレンダー確認、スロット選択、確認処理 — はすべて Python コードが担うため、AI が予約そのものを決めることはありません。
+
 ## スクリーンショット
 
-> 以下のスクリーンショットとデモ動画は、以前のサイドバー型コンソールのデザインです。
-
-| チャット コンソール | カレンダー — 週表示 |
+| 予約する | 日時を選ぶ |
 |:---:|:---:|
-| ![Chat Console](docs/screenshots/01-chat.png) | ![Calendar View](docs/screenshots/02-calendar.png) |
-| **予約履歴** | **SMS 送信履歴** |
-| ![Booking History](docs/screenshots/03-bookings.png) | ![SMS History](docs/screenshots/04-sms-history.png) |
+| ![予約確認チケット付きのチャット コンソール](docs/screenshots/01-chat.png) | ![週間空き状況カレンダー](docs/screenshots/02-calendar.png) |
+| **予約一覧** | **メッセージ** |
+| ![電話番号をマスクした予約一覧テーブル](docs/screenshots/03-bookings.png) | ![SMS 送信履歴](docs/screenshots/04-sms-history.png) |
+
+## デモ動画
+
+<p align="center">
+  <a href="https://youtu.be/sgDtnwn00KU">
+    <img src="https://img.youtube.com/vi/sgDtnwn00KU/maxresdefault.jpg" width="720" alt="Hospital Appointment Scheduler demo video">
+  </a>
+</p>
 
 ## 機能
 
 ### 会話型チャットボット
-- 💬 自然言語での予約: *"来週の月曜 14 時に John Doe の循環器内科予約を入れたい"*
-- 🤖 LLM による意図抽出 — LangChain LCEL + Pydantic で構造化された予約フィールドを取得
-- 📋 患者名、診療科、予約時刻、マスク済み電話番号、SMS SID を含む予約確認カード
-- ⚡ クイックアクション チップ(予約 / 再スケジュール / キャンセル / 問い合わせ)とセッション対応のマルチターン チャット
+- 自然言語での予約: *"来週の月曜 14 時に John Doe の循環器内科予約を入れたい"*
+- LLM による意図抽出 → LangChain LCEL + Pydantic で構造化された予約フィールドを取得
+- 患者名、診療科、予約時刻、マスク済み電話番号、SMS SID を含む予約確認カード
+- クイックアクション チップ(予約 / 再スケジュール / キャンセル / 問い合わせ)とセッション対応のマルチターン チャット
 
 ### 管理コンソール
-- 📆 **カレンダー — 週表示**: 7 日 × 8 スロットの空き状況グリッドと色分けステータス レール
-- 👥 **予約履歴**: 電話番号をマスクした検索可能なテーブル(クリックで表示)、SMS SID 付き
-- 📱 **SMS 履歴**: モード バッジ(twilio / mock / seed / error)付きの送信メッセージ完全監査ログ
-- 🟢 アプリ バーにライブ ヘルス ステータス表示(モデルと SMS モードが一目でわかる)
+- **カレンダー — 週表示**: 7 日 × 8 スロットの空き状況グリッドと色分けステータス レール
+- **予約履歴**: 電話番号をマスクした検索可能なテーブル(クリックで表示)、SMS SID 付き
+- **SMS 履歴**: モード バッジ(twilio / mock / seed / error)付きの送信メッセージ完全監査ログ
+- アプリ バーにライブ ヘルス ステータス表示(モデルと SMS モードが一目でわかる)
 
 ### チェックイン コンソール UI
 - トップバーに 4 つのタブ: 予約する / 日時を選ぶ / 予約一覧 / メッセージ
+- チャット上部の 4 ステップ進捗トラッカー(Who → Where → When → Confirm)
+- 確定した予約は、マスク済み電話番号と SMS SID 付きの整理券(キュー チケット)として表示
 - ヘッダーにサービス状態・モデル・SMS モードを表示するライブ ステータス ピル
-- Archivo / Public Sans フォントを使った明るい「クリニック受付」テーマ
-- インライン SVG アイコン(アイコン ライブラリ不要)、キーボード フォーカス リング、モーション軽減対応
-- 1024px / 900px / 640px のレスポンシブ レイアウト
+- Archivo / Public Sans フォント、ドットグリッド背景、インライン SVG アイコンを使った明るい「クリニック受付」テーマ
+- カスタム SVG ファビコン、キーボード フォーカス リング、モーション軽減対応、モバイルまで対応するレスポンシブ レイアウト
 
 ## 何をするか
 
@@ -62,6 +66,20 @@ LLM が自由形式の自然言語から構造化された意図を抽出し、�
 3. モック Calendar API で空き状況を**確認**する
 4. Twilio(またはモックの同等機能)で SMS 確認を**送信**する
 5. 構造化された JSON 実行サマリーを**返す**
+
+## 動作の仕組み
+
+```mermaid
+flowchart TD
+    A["入力テキスト: チャット、メール、SMS"] --> B["LLM 抽出: LangChain LCEL + Pydantic パーサー"]
+    B --> C["ExtractedAppointment フィールド"]
+    C --> D{"空きスロットあり?"}
+    D -->|はい| E["スロットを予約"]
+    D -->|いいえ| F["次の空きスロットを提案"]
+    E --> G["SMS 確認を送信: Twilio またはモック"]
+    F --> G
+    G --> H["ExecutionSummary"]
+```
 
 ## 技術スタック
 
@@ -73,41 +91,7 @@ LLM が自由形式の自然言語から構造化された意図を抽出し、�
 | データ バリデーション | Pydantic v2 |
 | テスト | pytest + pytest-asyncio |
 | SMS | Twilio(デフォルトはモック) |
-
-## プロジェクト構成
-
-```text
-├── app/
-│   ├── __init__.py
-│   ├── main.py              # FastAPI エントリーポイント + Web UI 配信
-│   ├── schemas.py           # Pydantic スキーマ定義 (入力 / 出力 / 抽出)
-│   ├── chain.py             # LangChain LCEL パイプライン + オーケストレーター
-│   ├── services.py          # モックの Google カレンダー & SMS サービス
-│   ├── config.py            # 環境変数設定 (pydantic-settings)
-│   └── static/
-│       └── index.html       # 単一ファイルのチェックイン コンソール (ビルドステップ不要)
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py          # 共通フィクスチャ (テスト用共有設定)
-│   ├── test_chain.py        # 抽出機能 & オーケストレーターのテスト
-│   └── test_api.py          # FastAPI エンドポイントのテスト
-├── docs/
-│   └── screenshots/         # README 用 UI スクリーンショット
-├── data/
-│   └── appointments.db      # SQLite データベース (予約情報、SMS 記録)
-├── ollama_cloud_proxy.py    # OpenAI→Ollama フォーマット変換プロキシ
-├── Dockerfile               # コンテナ イメージ (プロキシ + API)
-├── .dockerignore
-├── start.sh                 # プロキシを起動してから uvicorn を実行
-├── .env                     # API キー設定 (.gitignore 対象)
-├── .env.example             # .env 用のテンプレート
-├── .gitignore
-├── requirements.txt
-├── pytest.ini
-├── Instruction.md           # 元の仕様書
-├── README.md
-└── README.ja.md             # 日本語 README
-```
+| コンテナ | Docker(`start.sh` でプロキシ + API を 1 イメージに同梱) |
 
 ## Web コンソール
 
@@ -188,7 +172,51 @@ docker build -t hospital-appointment-agent .
 docker run --rm -p 8000:8000 --env-file .env hospital-appointment-agent
 ```
 
+## プロジェクト構成
+
+<details>
+<summary>ファイル構成を表示</summary>
+
+```text
+├── app/
+│   ├── __init__.py
+│   ├── main.py              # FastAPI エントリーポイント + Web UI 配信
+│   ├── schemas.py           # Pydantic スキーマ定義 (入力 / 出力 / 抽出)
+│   ├── chain.py             # LangChain LCEL パイプライン + オーケストレーター
+│   ├── services.py          # モックの Google カレンダー & SMS サービス
+│   ├── config.py            # 環境変数設定 (pydantic-settings)
+│   └── static/
+│       └── index.html       # 単一ファイルのチェックイン コンソール (ビルドステップ不要)
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py          # 共通フィクスチャ (テスト用共有設定)
+│   ├── test_chain.py        # 抽出機能 & オーケストレーターのテスト
+│   └── test_api.py          # FastAPI エンドポイントのテスト
+├── docs/
+│   ├── logo.svg             # プロジェクト ロゴ
+│   └── screenshots/         # README 用 UI スクリーンショット
+├── data/
+│   └── appointments.db      # SQLite データベース (予約情報、SMS 記録)
+├── ollama_cloud_proxy.py    # OpenAI→Ollama フォーマット変換プロキシ
+├── Dockerfile               # コンテナ イメージ (プロキシ + API)
+├── .dockerignore
+├── start.sh                 # プロキシを起動してから uvicorn を実行
+├── .env                     # API キー設定 (.gitignore 対象)
+├── .env.example             # .env 用のテンプレート
+├── .gitignore
+├── requirements.txt
+├── pytest.ini
+├── Instruction.md           # 元の仕様書
+├── README.md
+└── README.ja.md             # 日本語 README
+```
+
+</details>
+
 ## API の使い方
+
+<details>
+<summary>リクエストとレスポンスの例を表示</summary>
 
 ### POST /api/appointment
 
@@ -226,25 +254,12 @@ curl -X POST http://127.0.0.1:8000/api/appointment \
 curl http://127.0.0.1:8000/api/health
 ```
 
-## 動作の仕組み
-
-```
-Raw Text ──▶ ➊ [ChatPromptTemplate | ChatOpenAI | PydanticOutputParser] ──▶ ➋ ExtractedAppointment (抽出された予約データ)
-                                                                                    │
-                                                                                    ▼
-                                                                        ┌─── Calendar Check (カレンダー確認) ───┐
-                                                                        │                                      │
-                                                                   Available? (空きあり)             Not Available? (空きなし)
-                                                                        │                                      │
-                                                                   Book Slot (予約)           Find Next Available (次の空きを検索)
-                                                                        │                                      │
-                                                                        └─────────── SMS (通知送信) ───────────┘
-                                                                                    │
-                                                                                    ▼
-                                                                        ExecutionSummary (実行サマリー)
-```
+</details>
 
 ## 設定
+
+<details>
+<summary>環境変数を表示</summary>
 
 | 環境変数 | 説明 | デフォルト |
 |---------|-------------|---------|
@@ -258,7 +273,12 @@ Raw Text ──▶ ➊ [ChatPromptTemplate | ChatOpenAI | PydanticOutputParser] 
 | `APP_HOST` | API ホスト | `127.0.0.1` |
 | `APP_PORT` | API ポート | `8000` |
 
+</details>
+
 ## 利用可能な Ollama Cloud モデル
+
+<details>
+<summary>モデル一覧を表示</summary>
 
 - `gpt-oss:120b`(デフォルト)
 - `gpt-oss:20b`
@@ -267,6 +287,8 @@ Raw Text ──▶ ➊ [ChatPromptTemplate | ChatOpenAI | PydanticOutputParser] 
 - `deepseek-v4-flash`
 
 モデルを変更するには、`.env` の `OLLAMA_MODEL` を編集します。
+
+</details>
 
 ## 備考
 
