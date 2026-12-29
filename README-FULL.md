@@ -6,12 +6,14 @@ Practical AI/ML projects covering agentic AI, multi-agent orchestration, A2A int
 
 ![Projects](https://img.shields.io/badge/Projects-21-007a5a)
 ![Areas](https://img.shields.io/badge/Areas-7-007a5a)
-![LLM](https://img.shields.io/badge/LLM-Ollama%20Cloud%20%C2%B7%20Groq%20%C2%B7%20LiteLLM-202a33)
-![Stack](https://img.shields.io/badge/Stack-FastAPI%20%C2%B7%20Streamlit%20%C2%B7%20React-202a33)
+![Ollama Cloud](https://img.shields.io/badge/Ollama%20Cloud-007a5a?logo=ollama&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-f55036)
+![LiteLLM](https://img.shields.io/badge/LiteLLM-202a33)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
 
 [English](README-FULL.md) | [日本語](https://github.com/git4rajmohan/AI_Projects/blob/main/README-FULL_ja.md)
-
-[Live portfolio](https://git4rajmohan.github.io/AI_Projects/) · [Detailed catalog](./PORTFOLIO_INDEX.md) · [Welcome page](./welcome.html)
 
 </div>
 
