@@ -35,11 +35,11 @@
 ```mermaid
 flowchart LR
     ROOT["AI / ML エンジニアリング・ポートフォリオ: 21 プロジェクト"] --> N1["エージェント AI: 7"]
-    ROOT --> N2["RAG & ナレッジ: 5"]
+    ROOT --> N2["RAG とナレッジ: 5"]
     ROOT --> N3["AI セーフティ: 2"]
     ROOT --> N4["応用 AI: 4"]
     ROOT --> N5["生成 BI: 1"]
-    ROOT --> N6["NLP & ML: 1"]
+    ROOT --> N6["NLP と ML: 1"]
     ROOT --> N7["オブザーバビリティ: 1"]
 ```
 
