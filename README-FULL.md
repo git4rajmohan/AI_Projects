@@ -33,7 +33,7 @@ Practical AI/ML projects covering agentic AI, multi-agent orchestration, A2A int
 | **Total** | **21** | |
 
 ```mermaid
-flowchart TD
+flowchart LR
     ROOT["AI / ML Engineering Portfolio: 21 projects"] --> N1["Agentic AI: 7"]
     ROOT --> N2["RAG and Knowledge: 5"]
     ROOT --> N3["AI Safety: 2"]
