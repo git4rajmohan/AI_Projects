@@ -34,13 +34,13 @@ Practical AI/ML projects covering agentic AI, multi-agent orchestration, A2A int
 
 ```mermaid
 flowchart TD
-    P["AI / ML Engineering Portfolio: 21 projects"] --> A["Agentic AI and Multi-Agent Systems: 7"]
-    P --> R["RAG and Knowledge Engineering: 5"]
-    P --> S["AI Safety and Quality Engineering: 2"]
-    P --> AP["Applied AI: 4"]
-    P --> G["Generative BI: 1"]
-    P --> N["NLP and Machine Learning: 1"]
-    P --> O["Agent Observability and Evaluation: 1"]
+    ROOT["AI / ML Engineering Portfolio - 21 projects"] --> N1["Agentic AI and Multi-Agent Systems - 7 projects"]
+    ROOT --> N2["RAG and Knowledge Engineering - 5 projects"]
+    ROOT --> N3["AI Safety and Quality Engineering - 2 projects"]
+    ROOT --> N4["Applied AI - 4 projects"]
+    ROOT --> N5["Generative BI - 1 project"]
+    ROOT --> N6["NLP and Machine Learning - 1 project"]
+    ROOT --> N7["Agent Observability and Evaluation - 1 project"]
 ```
 
 ## What I Build
