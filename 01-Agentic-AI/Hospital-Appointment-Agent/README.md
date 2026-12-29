@@ -4,9 +4,9 @@ Languages: **English** | [日本語](README.ja.md)
 
 # 🏥 Hospital Appointment Scheduler & Confirmation Bot
 
-> Part of the [AI_Projects](../README.md) showcase —a curated collection of AI/ML projects.
+> Part of the [AI_Projects](../README.md) showcase — a curated collection of AI/ML projects.
 
-A lightweight, deterministic backend service built with **LangChain (LCEL)**, **FastAPI**, and **Pydantic** that processes inbound patient/client scheduling requests —with a full **enterprise-grade web console** for conversational booking and admin management.
+A lightweight, deterministic backend built with **LangChain (LCEL)**, **FastAPI**, and **Pydantic** that handles patient scheduling requests, paired with a single-file web console for conversational booking and admin views.
 
 ## Demo Video
 
@@ -14,18 +14,20 @@ A lightweight, deterministic backend service built with **LangChain (LCEL)**, **
 
 ## Why This Project Exists
 
-Demonstrates how an LLM can extract structured intent from free-form natural language while deterministic Python code owns the actual appointment decisions —calendar rules, slot selection and confirmations —so the AI never makes the business decision.
+The LLM turns free-form text into structured intent. Python code makes every appointment decision — calendar checks, slot selection, and confirmations — so the AI never decides the booking itself.
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LangChain](https://img.shields.io/badge/🦁E20LangChain-LCEL-green)](https://python.langchain.com/)
+[![LangChain](https://img.shields.io/badge/🦜%20LangChain-LCEL-green)](https://python.langchain.com/)
 [![Ollama](https://img.shields.io/badge/LLM-Ollama%20Cloud-white?logo=ollama)](https://ollama.com/)
 [![Twilio](https://img.shields.io/badge/SMS-Twilio-red?logo=twilio&logoColor=white)](https://www.twilio.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Screenshots
 
-| Chat Console | Calendar —Week View |
+> The screenshots and demo video below show the previous sidebar console design.
+
+| Chat Console | Calendar — Week View |
 |:---:|:---:|
 | ![Chat Console](docs/screenshots/01-chat.png) | ![Calendar View](docs/screenshots/02-calendar.png) |
 | **Booking History** | **SMS Sent History** |
@@ -35,21 +37,22 @@ Demonstrates how an LLM can extract structured intent from free-form natural lan
 
 ### Conversational Chat Bot
 - 💬 Natural-language booking: *"I want to book a cardiology appointment for John Doe next Monday at 2pm"*
-- LLM-powered intent extraction structured appointment fields via LangChain LCEL + Pydantic
+- 🤖 LLM-powered intent extraction → structured appointment fields via LangChain LCEL + Pydantic
 - 📋 Booking confirmation cards with patient, department, scheduled time, masked phone, and SMS SID
 - ⚡ Quick-action chips (Book / Reschedule / Cancel / Inquiry) and session-aware multi-turn chat
 
 ### Admin Console
-- 📆 **Calendar —Week View**: 7-day —8-slot availability grid with color-coded status rails
+- 📆 **Calendar — Week View**: 7-day × 8-slot availability grid with color-coded status rails
 - 👥 **Booking History**: searchable table with masked phone numbers (click-to-reveal), SMS SIDs
 - 📱 **SMS History**: full audit trail of sent messages with mode badges (twilio / mock / seed / error)
 - 🟢 Live health status pill in the app bar (model + SMS mode at a glance)
 
-### Enterprise UI
-- Light-theme sidebar shell with collapsible nav and top app bar
-- Inline SVG icon system (zero emoji, zero icon-library dependencies)
-- Keyboard-accessible focus rings, reduced-motion support, light scrollbars
-- Responsive: off-canvas sidebar on mobile, adapted layouts at 1024px / 900px / 640px
+### Check-in Console UI
+- Top-bar layout with four tabs: Book a visit, Choose a time, My bookings, Messages
+- Live status pill in the header showing service status, model, and SMS mode
+- Light "clinic check-in" theme using Archivo and Public Sans fonts
+- Inline SVG icons (no icon library), keyboard focus rings, reduced-motion support
+- Responsive layouts at 1024px, 900px, and 640px
 
 ## What It Does
 
@@ -63,7 +66,7 @@ Demonstrates how an LLM can extract structured intent from free-form natural lan
 
 | Component | Technology |
 |-----------|-----------|
-| LLM Orchestration | LangChain (LCEL) —`langchain`, `langchain-core`, `langchain-openai` |
+| LLM Orchestration | LangChain (LCEL) — `langchain`, `langchain-core`, `langchain-openai` |
 | LLM Provider | Ollama Cloud (`gpt-oss:120b`) via local OpenAI-format proxy |
 | API Framework | FastAPI + Uvicorn |
 | Data Validation | Pydantic v2 |
@@ -74,40 +77,44 @@ Demonstrates how an LLM can extract structured intent from free-form natural lan
 
 ```text
 ├── app/
-━E  ├── __init__.py
-━E  ├── main.py              # FastAPI entry point + web UI serving
-━E  ├── schemas.py           # Pydantic schemas (input/output/extraction)
-━E  ├── chain.py             # LangChain LCEL pipeline + orchestrator
-━E  ├── services.py          # Mock Calendar & SMS services
-━E  ├── config.py            # Environment configuration (pydantic-settings)
-━E  └── static/
-━E      └── index.html       # Enterprise web console (single-file, no build step)
+│   ├── __init__.py
+│   ├── main.py              # FastAPI entry point + web UI serving
+│   ├── schemas.py           # Pydantic schemas (input/output/extraction)
+│   ├── chain.py             # LangChain LCEL pipeline + orchestrator
+│   ├── services.py          # Mock Calendar & SMS services
+│   ├── config.py            # Environment configuration (pydantic-settings)
+│   └── static/
+│       └── index.html       # Single-file check-in console (no build step)
 ├── tests/
-━E  ├── __init__.py
-━E  ├── conftest.py          # Shared fixtures
-━E  ├── test_chain.py        # Extraction & orchestrator tests
-━E  └── test_api.py          # FastAPI endpoint tests
+│   ├── __init__.py
+│   ├── conftest.py          # Shared fixtures
+│   ├── test_chain.py        # Extraction & orchestrator tests
+│   └── test_api.py          # FastAPI endpoint tests
 ├── docs/
-━E  └── screenshots/         # UI screenshots for README
+│   └── screenshots/         # UI screenshots for README
 ├── data/
-━E  └── appointments.db      # SQLite store (bookings, SMS records)
+│   └── appointments.db      # SQLite store (bookings, SMS records)
 ├── ollama_cloud_proxy.py    # OpenAI→Ollama format translator
+├── Dockerfile               # Container image (proxy + API)
+├── .dockerignore
+├── start.sh                 # Starts proxy, then uvicorn
 ├── .env                     # API keys (gitignored)
 ├── .env.example             # Template for .env
 ├── .gitignore
 ├── requirements.txt
 ├── pytest.ini
 ├── Instruction.md           # Original spec
-└── README.md
+├── README.md
+└── README.ja.md             # Japanese README
 ```
 
 ## Web Console
 
-The UI is served at `http://127.0.0.1:8000/` —a single-file `app/static/index.html` (no Node, no build step).
+The UI is served at `http://127.0.0.1:8000/` — a single-file `app/static/index.html` (no Node, no build step).
 
 | Endpoint | Purpose |
 |----------|---------|
-| `GET /` | Enterprise web console (chat + admin views) |
+| `GET /` | Check-in web console (chat + admin views) |
 | `GET /api/health` | Service health (status, model, SMS mode) |
 | `POST /api/chat` | Conversational booking (session-aware) |
 | `POST /api/chat/reset` | Reset a chat session |
@@ -169,7 +176,16 @@ API docs: http://127.0.0.1:8000/docs
 pytest tests/ -v
 ```
 
-> Unit tests mock the LLM chain —no proxy or Ollama Cloud needed.
+> Unit tests mock the LLM chain — no proxy or Ollama Cloud needed.
+
+### 6. Run with Docker
+
+The image starts the Ollama Cloud proxy and the FastAPI app on port 8000. `.env` is not baked into the image; pass it at runtime.
+
+```powershell
+docker build -t hospital-appointment-agent .
+docker run --rm -p 8000:8000 --env-file .env hospital-appointment-agent
+```
 
 ## API Usage
 
@@ -212,21 +228,20 @@ curl http://127.0.0.1:8000/api/health
 ## How It Works
 
 ```
-Raw Text ➊ [ChatPromptTemplate | ChatOpenAI | PydanticOutputParser] ➋ ExtractedAppointment
+Raw Text → [ChatPromptTemplate | ChatOpenAI | PydanticOutputParser] → ExtractedAppointment
                                                                          │
                                                                          ▼
-                                                              ┌─── Calendar Check ────┐
-                                                              │                       │
+                                                              ┌─── Calendar Check ───┐
+                                                              │                      │
                                                          Available?            Not Available?
-                                                              │                       │
+                                                              │                      │
                                                          Book Slot          Find Next Available
-                                                              │                       │
-                                                              └────── SMS ────────────┘
+                                                              │                      │
+                                                              └────── SMS ──────────┘
                                                                          │
                                                                          ▼
                                                                   ExecutionSummary
 ```
-
 
 ## Configuration
 
@@ -254,8 +269,6 @@ To change the model, edit `OLLAMA_MODEL` in `.env`.
 
 ## Notes
 
-- **No LangGraph / no vector retrievers** —strictly linear LCEL pipeline per spec.
-- **Mock services** —Calendar and SMS are mock by default. Set real Twilio creds in `.env` to enable actual SMS.
-- **Proxy required** —The Ollama Cloud proxy must be running before the app can make LLM calls.
-
-
+- **No LangGraph / no vector retrievers** — strictly linear LCEL pipeline per spec.
+- **Mock services** — Calendar and SMS are mock by default. Set real Twilio creds in `.env` to enable actual SMS.
+- **Proxy required** — The Ollama Cloud proxy must be running before the app can make LLM calls.

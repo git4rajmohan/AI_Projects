@@ -4,184 +4,240 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appointment Scheduler Bot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* ── Enterprise design tokens (light) ── */
+        /* ── Design tokens: check-in kiosk ── */
         :root {
-            --bg: #f4f6f9; --card: #ffffff; --surface-2: #f8fafc;
-            --border: #e2e8f0; --border-strong: #cbd5e1;
-            --text: #1e293b; --muted: #64748b;
-            --accent: #2563eb; --accent-hover: #1d4ed8;
-            --green: #16a34a; --red: #dc2626; --yellow: #d97706; --orange: #d97706; --purple: #7c3aed;
-            --bot-bubble: #ffffff; --user-bubble: #2563eb;
+            --green: #007a5a; --green-dark: #005f46;
+            --yellow: #ffd23f; --coral: #e4572e;
+            --white: #ffffff; --slate: #202a33; --slate-soft: #5c6b77;
+            --bg: #f3f5f7; --muted: #5c6b77; --line: #d5dde3; --soft: #f7f9fa;
+            --font-display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+            --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+        html, body { height: 100%; }
+        body { font-family: var(--font-body); background: var(--bg); color: var(--slate); font-size: 15px; -webkit-font-smoothing: antialiased; }
 
         /* ── Icon system ── */
-        .icon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: none; }
+        .icon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: none; }
         .icon-sm { width: 14px; height: 14px; }
         .icon-lg { width: 20px; height: 20px; }
-        .section-title .icon { color: var(--accent); }
         .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-        .dot-green { background: var(--green); } .dot-red { background: var(--red); } .dot-muted { background: var(--border-strong); }
-        .slot-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-        .slot-dot.available { background: var(--green); } .slot-dot.booked { background: var(--red); } .slot-dot.weekend { background: var(--border-strong); }
+        .dot-green { background: var(--green); } .dot-booked { background: #e59a00; } .dot-muted { background: #9aa7b2; }
+        .slot-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+        .slot-dot.available { background: var(--green); } .slot-dot.booked { background: #e59a00; } .slot-dot.weekend { background: #9aa7b2; }
 
-        /* ── App shell: sidebar | main ── */
-        .app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
-        .app-shell.collapsed { grid-template-columns: 64px 1fr; }
-        .sidebar { background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow: hidden; }
-        .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 16px 14px; border-bottom: 1px solid var(--border); }
-        .brand-logo { flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; }
-        .brand-text h1 { font-size: 13px; font-weight: 700; line-height: 1.3; }
-        .brand-text p { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-        .sidebar-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-        .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: none; background: transparent; border-radius: 6px; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s; }
-        .nav-item:hover { background: var(--surface-2); color: var(--text); }
-        .nav-item.active { background: rgba(37, 99, 235, 0.08); color: var(--accent); font-weight: 600; position: relative; }
-        .nav-item.active::before { content: ''; position: absolute; left: -10px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--accent); }
-        .sidebar-footer { padding: 10px; border-top: 1px solid var(--border); }
-        .collapse-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: none; background: transparent; border-radius: 6px; font: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer; }
-        .collapse-btn:hover { background: var(--surface-2); color: var(--text); }
-        .app-shell.collapsed .brand-text, .app-shell.collapsed .nav-item span, .app-shell.collapsed .collapse-btn span { display: none; }
-        .app-shell.collapsed .nav-item, .app-shell.collapsed .collapse-btn { justify-content: center; padding: 9px 0; }
-        .app-shell.collapsed .sidebar-brand { justify-content: center; padding: 16px 0; }
-
-        /* ── Top app bar ── */
-        .appbar { height: 56px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 20px; position: sticky; top: 0; z-index: 10; }
-        .hamburger { display: none; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text); cursor: pointer; }
-        .appbar-title { font-size: 15px; font-weight: 600; }
-        .appbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-        .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: rgba(22, 163, 74, 0.1); color: var(--green); font-size: 12px; font-weight: 600; }
-        .status-pill.offline { background: rgba(220, 38, 38, 0.1); color: var(--red); }
+        /* ── App shell: topbar | content ── */
+        .app-shell { height: 100vh; display: flex; flex-direction: column; }
+        .topbar { flex: none; background: var(--white); border-bottom: 2px solid var(--slate); position: sticky; top: 0; z-index: 20; }
+        .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 64px; display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; }
+        .brand-logo .icon { width: 20px; height: 20px; stroke-width: 2.1; }
+        .brand-text h1 { font-family: var(--font-display); font-stretch: 120%; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; line-height: 1.1; }
+        .brand-text p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+        .nav-tabs { display: flex; gap: 4px; margin-left: 6px; }
+        .nav-item { display: inline-flex; align-items: center; gap: 7px; border: 2px solid transparent; background: transparent; font: 600 14px var(--font-body); color: var(--muted); padding: 8px 14px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s; }
+        .nav-item:hover { color: var(--slate); background: var(--bg); }
+        .nav-item.active { background: var(--slate); color: #fff; }
+        .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+        .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; background: #e4f3ee; color: var(--green); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+        .status-pill.offline { background: #fdeae4; color: #b93f1e; }
         .status-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-        .appbar-meta { font-size: 12px; color: var(--muted); }
-        .meta-sep { margin: 0 6px; color: var(--border-strong); }
+        .appbar-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+        .model-chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-variant-numeric: tabular-nums; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sms-chip { white-space: nowrap; }
+        .home-link { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 10px; background: var(--slate); color: #fff; font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.12s; }
+        .home-link:hover { background: #33465a; }
 
-        .content { padding: 24px; max-width: 1200px; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 24px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
-        .view { display: none; } .view.active { display: block; }
+        .content { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 24px 26px; display: flex; flex-direction: column; }
+        .view { display: none; }
+        .view.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        .card { background: var(--white); border: 2px solid var(--slate); border-radius: 16px; }
+
+        /* ── Step tracker ── */
+        .steps { flex: none; display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--slate); border-radius: 14px; padding: 10px 16px; margin-bottom: 14px; overflow-x: auto; }
+        .step { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; }
+        .step .num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 12.5px; background: #fff; color: var(--muted); flex: none; }
+        .step.done { color: var(--slate); }
+        .step.done .num { background: var(--green); border-color: var(--green); color: #fff; }
+        .step.now { color: var(--slate); }
+        .step.now .num { background: var(--yellow); border-color: var(--slate); color: var(--slate); box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.4); }
+        .conn { flex: 1; height: 3px; border-radius: 2px; background: var(--line); min-width: 14px; }
+        .conn.done { background: var(--green); }
+        .steps-status { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; padding-left: 6px; }
 
         /* ── Chat UI ── */
-        .chat-card { position: relative; display: flex; flex-direction: column; height: calc(100vh - 56px - 48px); min-height: 480px; padding: 0; overflow: hidden; }
-        .chat-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-        .chat-header-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .chat-header-title .icon { color: var(--accent); }
-        .chat-header-status { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-        .chat-header-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-        .chat-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
-        .msg { max-width: 75%; padding: 14px 18px; border-radius: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .msg.bot { background: var(--card); border: 1px solid var(--border); border-radius: 4px 16px 16px 16px; align-self: flex-start; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
-        .msg.user { background: var(--user-bubble); color: white; border-radius: 16px 4px 16px 16px; align-self: flex-end; box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25); }
-        .msg .bot-avatar { display: inline-flex; padding: 5px; box-sizing: content-box; width: 16px; height: 16px; border-radius: 6px; background: rgba(37, 99, 235, 0.1); color: var(--accent); vertical-align: -6px; margin-right: 8px; }
-        .msg-booking { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 14px 16px; margin-top: 10px; font-size: 13px; }
-        .msg-booking .booking-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--border); }
-        .msg-booking .booking-row:last-child { border-bottom: none; padding-bottom: 0; }
-        .msg-booking .booking-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; flex: none; }
-        .msg-booking .booking-value { font-weight: 600; text-align: right; word-break: break-word; }
-        .typing-indicator { display: none; position: absolute; bottom: 76px; left: 24px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 4px 16px 16px 16px; gap: 4px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+        .chat-card { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 440px; padding: 0; overflow: hidden; border-radius: 16px; box-shadow: 6px 6px 0 var(--yellow); }
+        .chat-header { flex: none; background: var(--slate); color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .chat-header-title { font-family: var(--font-display); font-stretch: 115%; font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+        .chat-header-title .icon { color: var(--yellow); }
+        .chat-header-status { font-size: 12.5px; color: #c9d5df; display: flex; align-items: center; gap: 8px; }
+        .chat-header-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; }
+        .chat-reset-btn { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.12s; }
+        .chat-reset-btn:hover { background: rgba(255, 255, 255, 0.12); }
+        .chat-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; background: #fbfcfd; scroll-behavior: smooth; }
+        .msg { max-width: 82%; padding: 12px 16px; border-radius: 12px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; animation: msgIn 0.22s ease; }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .msg.bot { background: #fff; border: 2px solid var(--line); border-bottom-left-radius: 4px; align-self: flex-start; }
+        .msg.has-booking { max-width: 100%; }
+        .msg.user { background: var(--slate); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+        .msg .bot-avatar { display: inline-flex; padding: 4px; box-sizing: content-box; width: 14px; height: 14px; border-radius: 7px; background: var(--yellow); color: var(--slate); vertical-align: -5px; margin-right: 8px; }
+        /* Booking confirmation as a queue ticket */
+        .msg-booking { white-space: normal; display: grid; grid-template-columns: 136px 1fr; border: 2px solid var(--slate); border-radius: 12px; background: #fff; overflow: hidden; margin-top: 12px; font-size: 13px; }
+        .ticket-no { background: var(--yellow); border-right: 2px dashed var(--slate); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 14px 8px; text-align: center; }
+        .ticket-no span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #6b5200; white-space: nowrap; }
+        .ticket-no b { font-family: var(--font-display); font-stretch: 115%; font-weight: 900; font-size: 32px; line-height: 1; color: var(--slate); white-space: nowrap; }
+        .ticket-no small { font-size: 11px; font-weight: 600; color: #6b5200; }
+        .ticket-det { padding: 8px 14px; display: flex; flex-direction: column; }
+        .msg-booking .booking-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+        .msg-booking .booking-row:last-child { border-bottom: none; }
+        .msg-booking .booking-label { color: var(--muted); font-size: 12.5px; font-weight: 500; flex: none; }
+        .msg-booking .booking-value { font-weight: 700; text-align: right; word-break: break-word; }
+        .ticket-bar { grid-column: 1 / -1; height: 22px; margin: 0 14px 10px; border-top: 1px solid var(--line); padding-top: 6px; background: repeating-linear-gradient(90deg, var(--slate) 0 2px, transparent 2px 5px, var(--slate) 5px 8px, transparent 8px 11px, var(--slate) 11px 12px, transparent 12px 16px); background-clip: content-box; }
+        /* Typing indicator sits in normal flow so it never overlaps quick actions */
+        .typing-indicator { display: none; flex: none; align-self: flex-start; margin: 0 20px 8px; padding: 10px 14px; background: #fff; border: 2px solid var(--line); border-radius: 12px 12px 12px 4px; gap: 4px; }
         .typing-indicator.active { display: flex; }
-        .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: typingBounce 1.4s infinite ease-in-out; }
+        .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate); opacity: 0.45; animation: typingBounce 1.4s infinite ease-in-out; }
         .typing-dot:nth-child(2) { animation-delay: 0.2s; }
         .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
-        .chat-input-area { border-top: 1px solid var(--border); padding: 16px 24px; display: flex; gap: 12px; align-items: flex-end; }
-        .chat-input { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 14px; font-family: inherit; resize: none; min-height: 48px; max-height: 120px; line-height: 1.5; }
-        .chat-input:focus { outline: none; border-color: var(--accent); }
-        .chat-input::placeholder { color: var(--muted); }
-        .chat-send-btn { background: var(--accent); color: white; border: none; border-radius: 12px; padding: 14px 20px; font-size: 18px; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; }
-        .chat-send-btn:hover:not(:disabled) { background: var(--accent-hover); }
-        .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .chat-reset-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .chat-reset-btn:hover { color: var(--text); border-color: var(--accent); }
-        .chat-quick-actions { padding: 8px 24px 0; display: flex; gap: 8px; flex-wrap: wrap; }
-        .quick-btn { background: var(--card); border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .quick-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(37, 99, 235, 0.05); }
-        .quick-btn .icon { color: var(--muted); transition: color 0.2s; }
-        .quick-btn:hover .icon { color: var(--accent); }
-        .chat-error { display: none; margin: 0 24px 8px; padding: 10px 14px; background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3); border-radius: 8px; color: var(--red); font-size: 13px; }
+        @keyframes typingBounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; } 40% { transform: scale(1); opacity: 1; } }
+        .chat-quick-actions { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; background: #fff; }
+        .quick-btn { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 9px 13px; font: 600 12.5px var(--font-body); color: var(--slate); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: border-color 0.12s, background 0.12s; }
+        .quick-btn:hover { border-color: var(--green); background: #eef8f4; }
+        .quick-btn .icon { color: var(--green); }
+        .chat-error { display: none; flex: none; margin: 0 18px 10px; padding: 10px 14px; background: #fdeae4; border: 2px solid #f3c4b4; border-radius: 10px; color: #b93f1e; font-size: 13px; }
         .chat-error.active { display: block; }
+        .chat-input-area { flex: none; border-top: 2px solid var(--line); padding: 12px 18px 14px; display: flex; gap: 10px; align-items: flex-end; background: #fff; }
+        .chat-input { flex: 1; min-width: 0; background: var(--soft); color: var(--slate); border: 2px solid var(--line); border-radius: 12px; padding: 15px 16px; font-size: 15px; font-family: inherit; resize: none; min-height: 56px; max-height: 120px; line-height: 1.4; transition: border-color 0.12s, box-shadow 0.12s, background 0.12s; }
+        .chat-input:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(0, 122, 90, 0.14); }
+        .chat-input::placeholder { color: #8794a0; }
+        .chat-send-btn { height: 56px; background: var(--green); color: #fff; border: none; border-radius: 12px; padding: 0 24px; font: 700 15px var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; transition: background 0.12s, transform 0.08s; }
+        .chat-send-btn:hover:not(:disabled) { background: var(--green-dark); }
+        .chat-send-btn:active:not(:disabled) { transform: scale(0.98); }
+        .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* ── Admin views ── */
-        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 24px; }
-        @media (max-width: 800px) { .cal-grid { grid-template-columns: repeat(2, 1fr); } }
-        .cal-day { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; transition: box-shadow 0.15s, border-color 0.15s; }
-        .cal-day:hover { border-color: var(--border-strong); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
-        .cal-day-header { padding: 8px 10px; font-size: 12px; font-weight: 600; text-align: center; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; background: var(--surface-2); }
-        .cal-day-header.weekend { color: var(--muted); background: transparent; }
-        .cal-day-header.weekday { color: var(--text); }
-        .cal-slot { padding: 5px 8px 5px 10px; font-size: 11px; border-bottom: 1px solid var(--border); border-left: 3px solid transparent; display: flex; justify-content: space-between; align-items: center; transition: background 0.15s; }
+        .view-head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .section-title { font-family: var(--font-display); font-stretch: 120%; font-weight: 800; font-size: 25px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+        .section-title .icon { background: var(--slate); color: var(--yellow); box-sizing: content-box; padding: 7px; border-radius: 9px; width: 18px; height: 18px; }
+        button.secondary { height: 42px; background: #fff; border: 2px solid var(--slate); border-radius: 10px; padding: 0 18px; font: 600 13px var(--font-body); cursor: pointer; color: var(--slate); display: inline-flex; align-items: center; gap: 7px; box-shadow: 3px 3px 0 var(--yellow); transition: background 0.12s; flex: none; }
+        button.secondary:hover { background: var(--yellow); }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .cal-day { background: #fff; border: 2px solid var(--slate); border-radius: 12px; overflow: hidden; }
+        .cal-day-header { background: var(--slate); color: #fff; padding: 8px 10px; font: 700 13.5px var(--font-display); font-stretch: 112%; line-height: 1.2; }
+        .cal-day-header.weekend { background: #8d9aa6; }
+        .cal-date { font: 500 11.5px var(--font-body); color: #c9d5df; }
+        .cal-slot { min-height: 40px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
         .cal-slot:last-child { border-bottom: none; }
-        .cal-slot:hover { background: var(--surface-2); }
-        .cal-slot-time { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-        .cal-slot.available { border-left-color: var(--green); color: var(--text); }
-        .cal-slot.booked { border-left-color: var(--red); color: var(--text); }
-        .cal-slot.weekend { border-left-color: var(--border-strong); color: var(--muted); opacity: 0.7; }
-        .cal-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
-        table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-        th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; padding: 10px 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border-strong); text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; white-space: nowrap; }
-        td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .cal-slot-time { font-variant-numeric: tabular-nums; flex: none; color: var(--muted); }
+        .cal-slot.available { color: var(--green); }
+        .cal-slot.available .cal-slot-time { color: var(--green); }
+        .cal-slot.available:hover { background: #e7f5ef; }
+        .cal-slot.booked { background: #fff4e0; }
+        .cal-slot.booked .cal-slot-time { color: #a06a00; }
+        .cal-slot.weekend { background: #f1f4f6; color: #93a1ad; }
+        .cal-slot.weekend .cal-slot-time { color: #93a1ad; }
+        .slot-meta { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+        .slot-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--slate); }
+        .cal-legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+        .table-wrap { overflow-x: auto; border: 2px solid var(--slate); border-radius: 14px; background: #fff; box-shadow: 6px 6px 0 var(--yellow); }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th { background: var(--slate); color: #fff; text-align: left; padding: 11px 14px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+        td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
         td:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: var(--surface-2); }
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: 8px; background: var(--surface-2); }
-        .badge { padding: 2px 10px; border-radius: 999px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
-        .badge-mock { background: rgba(124, 58, 237, 0.12); color: var(--purple); }
-        .badge-twilio { background: rgba(22, 163, 74, 0.12); color: var(--green); }
-        .badge-skip { background: rgba(100, 116, 139, 0.12); color: var(--muted); }
-        .badge-error { background: rgba(220, 38, 38, 0.12); color: var(--red); }
-        .refresh-row { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-        button.secondary { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text); transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        button.secondary:hover { background: var(--border); }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: #f6f9f8; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13.5px; background: #fff; }
+        .badge { padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+        .badge-mock { background: #fff1d6; color: #8a6000; }
+        .badge-twilio { background: #e4f3ee; color: var(--green); }
+        .badge-skip { background: #edf1f3; color: var(--muted); }
+        .badge-error { background: #fdeae4; color: #b93f1e; }
         .phone-cell { display: inline-flex; align-items: center; gap: 6px; }
-        .phone-text { font-family: monospace; font-size: 12px; }
-        .phone-eye { cursor: pointer; -webkit-user-select: none; user-select: none; opacity: 0.6; transition: opacity 0.2s; }
+        .phone-text { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+        .phone-eye { cursor: pointer; -webkit-user-select: none; user-select: none; opacity: 0.6; transition: opacity 0.12s; }
         .phone-eye:hover { opacity: 1; }
 
         /* ── Utility classes (JS-generated markup) ── */
-        .cal-loading { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 20px; }
-        .cal-date { font-size: 10px; opacity: 0.7; }
-        .slot-meta { display: flex; align-items: center; gap: 4px; font-size: 10px; }
-        .mono-val { font-family: monospace; font-size: 11px; }
+        .cal-loading { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 24px; }
+        .mono-val { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 11.5px; color: var(--muted); }
         .truncate-body { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .error-text { color: var(--red); }
+        .error-text { color: #b93f1e; }
         .sprite-defs { display: none; }
 
-        /* ── Responsive: off-canvas sidebar ── */
-        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 30; }
-        @media (max-width: 900px) {
-            .app-shell, .app-shell.collapsed { grid-template-columns: 1fr; }
-            .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 240px; transform: translateX(-100%); transition: transform 0.25s ease; z-index: 40; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
-            .sidebar.open { transform: translateX(0); }
-            .app-shell.collapsed .brand-text, .app-shell.collapsed .nav-item span, .app-shell.collapsed .collapse-btn span { display: revert; }
-            .app-shell.collapsed .nav-item, .app-shell.collapsed .collapse-btn { justify-content: flex-start; padding: 9px 10px; }
-            .collapse-btn { display: none; }
-            .hamburger { display: inline-flex; }
-            .sidebar-backdrop.show { display: block; }
+        /* ── Responsive ── */
+        @media (max-width: 1180px) {
             .appbar-meta { display: none; }
-            .content { padding: 16px; }
+            .cal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
-        @media (max-width: 1024px) {
-            .content { padding: 16px; }
-            .card { padding: 20px; }
+        @media (max-width: 1120px) {
+            .topbar-inner { gap: 10px; }
+            .brand-text h1 { font-size: 17px; }
+            .nav-item { padding: 7px 10px; font-size: 13.5px; gap: 6px; }
         }
-        @media (max-width: 640px) {
-            .msg { max-width: 85%; }
-            .chat-header { flex-wrap: wrap; gap: 8px; }
-            .appbar { padding: 0 12px; }
-            .content { padding: 12px; }
+        @media (max-width: 900px) {
+            .topbar-inner { padding: 10px 16px; gap: 8px; min-height: 0; flex-wrap: wrap; }
+            .brand { margin-right: auto; }
+            .nav-tabs { order: 3; width: 100%; margin-left: 0; overflow-x: auto; padding-bottom: 2px; }
+            .content { padding: 14px 16px 20px; }
+            .view-head { flex-wrap: wrap; }
+            .section-title { font-size: 21px; }
+            .steps { padding: 9px 12px; gap: 8px; }
+            .steps-status { display: none; }
+        }
+        @media (max-width: 720px) {
+            .cal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .msg { max-width: 90%; }
+            .chat-header { flex-wrap: wrap; padding: 11px 14px; gap: 8px; }
+            .chat-messages { padding: 14px; }
+            .typing-indicator { margin: 0 14px 8px; }
+            .chat-quick-actions { padding: 0 14px 10px; }
+            .chat-error { margin: 0 14px 10px; }
+            .chat-input-area { padding: 10px 14px 12px; }
+            .chat-send-btn { padding: 0 16px; }
+            .msg-booking { grid-template-columns: 1fr; }
+            .ticket-no { flex-direction: row; gap: 8px; padding: 8px; border-right: none; border-bottom: 2px dashed var(--slate); }
+            .ticket-no b { font-size: 22px; }
+            .ticket-det { padding: 4px 12px; }
+            .home-link { padding: 7px 10px; }
+        }
+        @media (max-width: 480px) {
+            .brand-text p { display: none; }
+            .brand-text h1 { font-size: 16px; }
+            .brand { gap: 8px; }
+            .brand-logo { width: 34px; height: 34px; }
+            .topbar-inner { gap: 6px; }
+            .top-right { gap: 6px; }
+            .nav-item { padding: 7px 11px; font-size: 13px; }
+            .chat-send-btn span { display: none; }
+            .chat-send-btn { padding: 0; width: 56px; }
+            .status-pill { padding: 4px 8px; font-size: 11.5px; }
+            .home-link { padding: 6px 9px; font-size: 12px; }
+            .steps { gap: 6px; padding: 8px 10px; }
+            .step { font-size: 12px; gap: 6px; }
+            .step .num { width: 24px; height: 24px; font-size: 11.5px; }
+            .conn { min-width: 4px; }
+            .msg.has-booking { max-width: 100%; }
+            .view-head .section-title { font-size: 19px; }
+        }
+        @media (max-width: 340px) {
+            .cal-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-height: 620px) {
+            .chat-card { min-height: 380px; }
         }
 
         /* ── Polish: scrollbars, focus, reduced motion ── */
-        *::-webkit-scrollbar { width: 8px; height: 8px; }
+        *::-webkit-scrollbar { width: 10px; height: 10px; }
         *::-webkit-scrollbar-track { background: transparent; }
-        *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
-        *::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-        .chat-input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+        *::-webkit-scrollbar-thumb { background: #b9c4cd; border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+        *::-webkit-scrollbar-thumb:hover { background: #93a1ad; border: 2px solid transparent; background-clip: content-box; }
+        :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 6px; }
+        .chat-input:focus-visible { outline: none; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
             .chat-messages { scroll-behavior: auto; }
@@ -207,124 +263,122 @@
         <symbol id="i-cal-plus" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></symbol>
         <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
         <symbol id="i-cal-x" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="15" x2="14" y2="19"/><line x1="14" y1="15" x2="10" y2="19"/></symbol>
-        <symbol id="i-chevron-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
-        <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
     </defs>
 </svg>
 
 <div class="app-shell" id="appShell">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-logo"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div>
-            <div class="brand-text">
-                <h1>Appointment Scheduler &amp; Confirmation Bot</h1>
-                <p>LangChain · FastAPI · Ollama Cloud</p>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div>
+                <div class="brand-text">
+                    <h1>Clinic check-in</h1>
+                    <p>Book, move, or cancel a visit</p>
+                </div>
             </div>
-        </div>
-        <nav class="sidebar-nav">
-            <button class="nav-item active" id="navChat" onclick="switchView('chat')"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>Chat</span></button>
-            <button class="nav-item" id="navCalendar" onclick="switchView('calendar')"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Calendar</span></button>
-            <button class="nav-item" id="navBookings" onclick="switchView('bookings')"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span>Bookings</span></button>
-            <button class="nav-item" id="navSms" onclick="switchView('sms')"><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg><span>SMS History</span></button>
-        </nav>
-        <div class="sidebar-footer">
-            <button class="collapse-btn" id="collapseBtn" onclick="toggleSidebarCollapsed()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg><span>Collapse</span></button>
-        </div>
-    </aside>
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
-
-    <!-- MAIN -->
-    <div class="main-col">
-        <header class="appbar">
-            <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileSidebar()" aria-label="Toggle menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
-            <div class="appbar-title" id="appbarTitle">Chat</div>
-            <div class="appbar-right">
+            <nav class="nav-tabs" aria-label="Sections">
+                <button class="nav-item active" id="navChat" onclick="switchView('chat')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chat"/></svg> Book a visit</button>
+                <button class="nav-item" id="navCalendar" onclick="switchView('calendar')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-calendar"/></svg> Choose a time</button>
+                <button class="nav-item" id="navBookings" onclick="switchView('bookings')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-users"/></svg> My bookings</button>
+                <button class="nav-item" id="navSms" onclick="switchView('sms')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-sms"/></svg> Messages</button>
+            </nav>
+            <div class="top-right">
                 <div class="status-pill" id="statusPill">
                     <span class="status-pill-dot" id="healthDot"></span>
                     <span id="healthStatus">Checking…</span>
                 </div>
                 <div class="appbar-meta">
-                    <span id="healthModel">—</span><span class="meta-sep">·</span>SMS: <span id="healthSms">—</span>
+                    <span class="model-chip" id="healthModel">—</span>
+                    <span class="sms-chip">SMS <span id="healthSms">—</span></span>
                 </div>
+                <a class="home-link" href="https://rajmohan.online/">&larr; Home</a>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main class="content">
-            <!-- CHAT VIEW -->
-            <div class="view active" id="userView">
-                <div class="card chat-card">
-                    <div class="chat-header">
-                        <div class="chat-header-title"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg> Scheduler Bot</div>
-                        <div class="chat-header-status">
-                            <div class="chat-header-dot" id="chatStatusDot"></div>
-                            <span id="chatStatusText">Online</span>
-                            <button class="chat-reset-btn" onclick="resetChat()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-new-chat"/></svg> New Chat</button>
-                        </div>
-                    </div>
-                    <div class="chat-messages" id="chatMessages"></div>
-                    <div class="typing-indicator" id="typingIndicator">
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                        <div class="typing-dot"></div>
-                    </div>
-                    <div class="chat-quick-actions" id="quickActions">
-                        <div class="quick-btn" onclick="sendQuickMessage('I want to book an appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cal-plus"/></svg> Book appointment</div>
-                        <div class="quick-btn" onclick="sendQuickMessage('I need to reschedule my appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg> Reschedule</div>
-                        <div class="quick-btn" onclick="sendQuickMessage('I want to cancel my appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cal-x"/></svg> Cancel</div>
-                        <div class="quick-btn" onclick="sendQuickMessage('What departments are available?')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-help"/></svg> Inquiry</div>
-                    </div>
-                    <div class="chat-error" id="chatError"></div>
-                    <div class="chat-input-area">
-                        <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
-                        <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+    <main class="content">
+        <!-- CHAT VIEW -->
+        <section class="view active" id="userView">
+            <div class="steps" id="stepTracker" aria-label="Booking progress">
+                <div class="step"><span class="num">1</span>Who</div>
+                <div class="conn"></div>
+                <div class="step"><span class="num">2</span>Where</div>
+                <div class="conn"></div>
+                <div class="step"><span class="num">3</span>When</div>
+                <div class="conn"></div>
+                <div class="step"><span class="num">4</span>Confirm</div>
+                <span class="steps-status" id="chatStepStatus">Step 1 of 4 · Who</span>
+            </div>
+            <div class="card chat-card">
+                <div class="chat-header">
+                    <div class="chat-header-title"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg> Appointment check-in</div>
+                    <div class="chat-header-status">
+                        <div class="chat-header-dot" id="chatStatusDot"></div>
+                        <span id="chatStatusText">Online</span>
+                        <button class="chat-reset-btn" onclick="resetChat()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-new-chat"/></svg> New chat</button>
                     </div>
                 </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <div class="chat-quick-actions" id="quickActions">
+                    <button type="button" class="quick-btn" onclick="sendQuickMessage('I want to book an appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cal-plus"/></svg> Book appointment</button>
+                    <button type="button" class="quick-btn" onclick="sendQuickMessage('I need to reschedule my appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg> Reschedule</button>
+                    <button type="button" class="quick-btn" onclick="sendQuickMessage('I want to cancel my appointment')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cal-x"/></svg> Cancel</button>
+                    <button type="button" class="quick-btn" onclick="sendQuickMessage('What departments are available?')"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-help"/></svg> Ask a question</button>
+                </div>
+                <div class="chat-error" id="chatError"></div>
+                <div class="chat-input-area">
+                    <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+                    <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span></button>
+                </div>
             </div>
+        </section>
 
-            <!-- CALENDAR VIEW -->
-            <div class="view" id="calendarView">
-                <div class="card">
-                    <div class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Calendar — Week View</div>
-                    <div class="refresh-row"><button class="secondary" onclick="loadCalendar()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button></div>
-                    <div class="cal-grid" id="calGrid"></div>
-                    <div class="cal-legend">
-                        <span><span class="dot dot-green"></span>Available</span>
-                        <span><span class="dot dot-red"></span>Booked</span>
-                        <span><span class="dot dot-muted"></span>Weekend / Closed</span>
-                    </div>
-                </div>
+        <!-- CALENDAR VIEW -->
+        <section class="view" id="calendarView">
+            <div class="view-head">
+                <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Choose a time</h2>
+                <button class="secondary" onclick="loadCalendar()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button>
             </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+                <span><span class="dot dot-green"></span>Available</span>
+                <span><span class="dot dot-booked"></span>Booked</span>
+                <span><span class="dot dot-muted"></span>Weekend / Closed</span>
+            </div>
+        </section>
 
-            <!-- BOOKINGS VIEW -->
-            <div class="view" id="bookingsView">
-                <div class="card">
-                    <div class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg> Booking History</div>
-                    <div class="refresh-row"><button class="secondary" onclick="loadBookings()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button></div>
-                    <div class="table-wrap" id="bookingsTable"></div>
-                </div>
+        <!-- BOOKINGS VIEW -->
+        <section class="view" id="bookingsView">
+            <div class="view-head">
+                <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg> My bookings</h2>
+                <button class="secondary" onclick="loadBookings()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button>
             </div>
+            <div class="table-wrap" id="bookingsTable"></div>
+        </section>
 
-            <!-- SMS VIEW -->
-            <div class="view" id="smsView">
-                <div class="card">
-                    <div class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg> SMS Sent History</div>
-                    <div class="refresh-row"><button class="secondary" onclick="loadSmsHistory()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button></div>
-                    <div class="table-wrap" id="smsTable"></div>
-                </div>
+        <!-- SMS VIEW -->
+        <section class="view" id="smsView">
+            <div class="view-head">
+                <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="#i-sms"/></svg> Messages</h2>
+                <button class="secondary" onclick="loadSmsHistory()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button>
             </div>
-        </main>
-    </div>
+            <div class="table-wrap" id="smsTable"></div>
+        </section>
+    </main>
 </div>
 
 <script>
     const API = '';
     const SESSION_ID = 'web-' + Date.now();
     let isTyping = false;
+    let ticketSeq = 41;
 
     /* ── Navigation ── */
-    const VIEW_TITLES = { chat: 'Chat', calendar: 'Calendar — Week View', bookings: 'Booking History', sms: 'SMS History' };
     const VIEW_MAP = { chat: ['navChat', 'userView'], calendar: ['navCalendar', 'calendarView'], bookings: ['navBookings', 'bookingsView'], sms: ['navSms', 'smsView'] };
 
     function switchView(view) {
@@ -332,27 +386,9 @@
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(VIEW_MAP[view][0]).classList.add('active');
         document.getElementById(VIEW_MAP[view][1]).classList.add('active');
-        document.getElementById('appbarTitle').textContent = VIEW_TITLES[view];
         if (view === 'calendar') loadCalendar();
         if (view === 'bookings') loadBookings();
         if (view === 'sms') loadSmsHistory();
-        closeMobileSidebar();
-    }
-
-    function toggleSidebarCollapsed() {
-        document.getElementById('appShell').classList.toggle('collapsed');
-    }
-
-    function toggleMobileSidebar() {
-        const sb = document.getElementById('sidebar');
-        const bd = document.getElementById('sidebarBackdrop');
-        sb.classList.toggle('open');
-        bd.classList.toggle('show', sb.classList.contains('open'));
-    }
-
-    function closeMobileSidebar() {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebarBackdrop').classList.remove('show');
     }
 
     async function checkHealth() {
@@ -366,11 +402,42 @@
         } catch (e) {
             pill.classList.add('offline');
             document.getElementById('healthStatus').textContent = 'Offline';
-            document.getElementById('chatStatusDot').style.background = 'var(--red)';
+            document.getElementById('chatStatusDot').style.background = 'var(--coral)';
             document.getElementById('chatStatusText').textContent = 'Offline';
         }
     }
     checkHealth();
+
+    /* ── Step tracker (Who → Where → When → Confirm) ── */
+    const STEP_NAMES = ['Who', 'Where', 'When', 'Confirm'];
+    function updateSteps(d) {
+        const steps = Array.from(document.querySelectorAll('.step'));
+        const conns = Array.from(document.querySelectorAll('.conn'));
+        const ext = (d && d.extracted) || {};
+        const state = d ? d.state : null;
+        const done = state === 'cancelled' ? [false, false, false, false] : [
+            !!ext.patient_name,
+            !!ext.department,
+            !!(ext.preferred_datetime || (d && d.scheduled_datetime) || ['checking_availability', 'suggesting_alternatives', 'confirming', 'completed'].includes(state)),
+            state === 'completed'
+        ];
+        const nowIdx = state === 'cancelled' ? -1 : done.indexOf(false);
+        steps.forEach((el, i) => {
+            el.classList.toggle('done', done[i]);
+            el.classList.toggle('now', i === nowIdx);
+            el.querySelector('.num').textContent = done[i] ? '✓' : String(i + 1);
+        });
+        conns.forEach((c, i) => c.classList.toggle('done', done[i]));
+        const status = document.getElementById('chatStepStatus');
+        if (state === 'cancelled') status.textContent = 'Request cancelled';
+        else if (nowIdx === -1) status.textContent = 'Complete · 4 of 4';
+        else status.textContent = 'Step ' + (nowIdx + 1) + ' of 4 · ' + STEP_NAMES[nowIdx];
+    }
+
+    function nextTicketNo() {
+        ticketSeq += 1;
+        return 'A-' + String(ticketSeq).padStart(3, '0');
+    }
 
     function addMessage(role, content, bookingData) {
         const container = document.getElementById('chatMessages');
@@ -382,15 +449,20 @@
             msgDiv.textContent = content;
         }
         if (bookingData && bookingData.scheduled_datetime) {
+            msgDiv.classList.add('has-booking');
             const bookingDiv = document.createElement('div');
             bookingDiv.className = 'msg-booking';
             const ext = bookingData.extracted || {};
             bookingDiv.innerHTML = `
-                <div class="booking-row"><span class="booking-label">Patient</span><span class="booking-value">${ext.patient_name || '—'}</span></div>
-                <div class="booking-row"><span class="booking-label">Department</span><span class="booking-value">${ext.department || '—'}</span></div>
-                <div class="booking-row"><span class="booking-label">Scheduled</span><span class="booking-value">${formatDateTime(bookingData.scheduled_datetime)}</span></div>
-                <div class="booking-row"><span class="booking-label">Phone</span><span class="booking-value">${phoneCell(ext.contact_phone)}</span></div>
-                <div class="booking-row"><span class="booking-label">SMS SID</span><span class="booking-value mono-val">${bookingData.confirmation_message_sid || '—'}</span></div>
+                <div class="ticket-no"><span>Queue ticket</span><b>${nextTicketNo()}</b><small>Confirmed</small></div>
+                <div class="ticket-det">
+                    <div class="booking-row"><span class="booking-label">Patient</span><span class="booking-value">${ext.patient_name || '—'}</span></div>
+                    <div class="booking-row"><span class="booking-label">Department</span><span class="booking-value">${ext.department || '—'}</span></div>
+                    <div class="booking-row"><span class="booking-label">Scheduled</span><span class="booking-value">${formatDateTime(bookingData.scheduled_datetime)}</span></div>
+                    <div class="booking-row"><span class="booking-label">Phone</span><span class="booking-value">${phoneCell(ext.contact_phone)}</span></div>
+                    <div class="booking-row"><span class="booking-label">SMS SID</span><span class="booking-value mono-val">${bookingData.confirmation_message_sid || '—'}</span></div>
+                </div>
+                <div class="ticket-bar" aria-hidden="true"></div>
             `;
             msgDiv.appendChild(bookingDiv);
         }
@@ -460,6 +532,7 @@
             const d = await r.json();
             hideTyping();
             addMessage('bot', d.reply, d);
+            updateSteps(d);
         } catch (e) {
             hideTyping();
             showError('Connection failed: ' + e.message + '. Make sure the proxy and server are running.');
@@ -473,11 +546,13 @@
         } catch (e) { /* ignore */ }
         document.getElementById('chatMessages').innerHTML = '';
         document.getElementById('quickActions').style.display = 'flex';
+        updateSteps(null);
         addMessage('bot', "Hi! I'm Scheduler Bot. I can help you book, reschedule, or cancel appointments. What can I do for you today?");
     }
 
     // Initial greeting
     addMessage('bot', "Hi! I'm Scheduler Bot. I can help you book, reschedule, or cancel appointments.\n\nJust tell me what you need — for example:\n• \"I want to book a cardiology appointment\"\n• \"I need to see a dermatologist next Monday\"\n• \"Cancel my appointment\"\n\nWhat can I do for you today?");
+    updateSteps(null);
 
     function formatDateTime(dt) {
         if (!dt) return null;
@@ -521,7 +596,7 @@
             grid.innerHTML = d.days.map(day => `
                 <div class="cal-day">
                     <div class="cal-day-header ${day.is_weekend ? 'weekend' : 'weekday'}">${day.weekday}<br><span class="cal-date">${day.date}</span></div>
-                    ${day.slots.map(s => `<div class="cal-slot ${s.status}"><span class="cal-slot-time">${s.time}</span><span class="slot-meta"><span class="slot-dot ${s.status}"></span>${s.booking && s.booking.patient_name ? `<span class="slot-meta">${s.booking.patient_name}</span>` : ''}</span></div>`).join('')}
+                    ${day.slots.map(s => `<div class="cal-slot ${s.status}"><span class="cal-slot-time">${s.time}</span><span class="slot-meta"><span class="slot-dot ${s.status}"></span>${s.booking && s.booking.patient_name ? `<span class="slot-name" title="${s.booking.patient_name}">${s.booking.patient_name}</span>` : ''}</span></div>`).join('')}
                 </div>`).join('');
         } catch (e) { grid.innerHTML = '<div class="cal-loading error-text">Failed to load calendar</div>'; }
     }
