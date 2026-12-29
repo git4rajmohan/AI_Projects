@@ -65,12 +65,12 @@ The LLM turns free-form text into structured intent. Python code makes every app
 
 ```mermaid
 flowchart TD
-    A["Raw text (chat, email, SMS)"] --> B["LLM extraction<br/>ChatPromptTemplate → ChatOpenAI → PydanticOutputParser"]
-    B --> C["ExtractedAppointment<br/>intent, patient, department, date/time, contact"]
-    C --> D{"Calendar slot available?"}
-    D -- Yes --> E["Book slot"]
-    D -- No --> F["Suggest next available slot"]
-    E --> G["Send SMS confirmation<br/>Twilio or mock"]
+    A["Raw text: chat, email, SMS"] --> B["LLM extraction: LangChain LCEL + Pydantic parser"]
+    B --> C["ExtractedAppointment fields"]
+    C --> D{"Slot available?"}
+    D -->|Yes| E["Book slot"]
+    D -->|No| F["Suggest next available slot"]
+    E --> G["Send SMS confirmation: Twilio or mock"]
     F --> G
     G --> H["ExecutionSummary"]
 ```
