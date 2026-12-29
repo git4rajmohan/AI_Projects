@@ -1,12 +1,14 @@
 <div align="center">
 
-# 🏥 Hospital Appointment Scheduler & Confirmation Bot
+<img src="docs/logo.svg" width="72" height="72" alt="Clinic check-in logo">
+
+# Hospital Appointment Scheduler & Confirmation Bot
 
 A deterministic appointment service for clinics: **LangChain (LCEL)** extracts intent and **FastAPI + Pydantic** run the booking logic, with a single-file check-in console in front.
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LangChain](https://img.shields.io/badge/🦜%20LangChain-LCEL-green)](https://python.langchain.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-LCEL-green)](https://python.langchain.com/)
 [![Ollama](https://img.shields.io/badge/LLM-Ollama%20Cloud-white?logo=ollama)](https://ollama.com/)
 [![Twilio](https://img.shields.io/badge/SMS-Twilio-red?logo=twilio&logoColor=white)](https://www.twilio.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -34,16 +36,16 @@ The LLM turns free-form text into structured intent. Python code makes every app
 ## Features
 
 ### Conversational Chat Bot
-- 💬 Natural-language booking: *"I want to book a cardiology appointment for John Doe next Monday at 2pm"*
-- 🤖 LLM-powered intent extraction → structured appointment fields via LangChain LCEL + Pydantic
-- 📋 Booking confirmation cards with patient, department, scheduled time, masked phone, and SMS SID
-- ⚡ Quick-action chips (Book / Reschedule / Cancel / Inquiry) and session-aware multi-turn chat
+- Natural-language booking: *"I want to book a cardiology appointment for John Doe next Monday at 2pm"*
+- LLM-powered intent extraction → structured appointment fields via LangChain LCEL + Pydantic
+- Booking confirmation cards with patient, department, scheduled time, masked phone, and SMS SID
+- Quick-action chips (Book / Reschedule / Cancel / Inquiry) and session-aware multi-turn chat
 
 ### Admin Console
-- 📆 **Calendar — Week View**: 7-day × 8-slot availability grid with color-coded status rails
-- 👥 **Booking History**: searchable table with masked phone numbers (click-to-reveal), SMS SIDs
-- 📱 **SMS History**: full audit trail of sent messages with mode badges (twilio / mock / seed / error)
-- 🟢 Live health status pill in the app bar (model + SMS mode at a glance)
+- **Calendar — Week View**: 7-day × 8-slot availability grid with color-coded status rails
+- **Booking History**: searchable table with masked phone numbers (click-to-reveal), SMS SIDs
+- **SMS History**: full audit trail of sent messages with mode badges (twilio / mock / seed / error)
+- Live health status pill in the app bar (model + SMS mode at a glance)
 
 ### Check-in Console UI
 - Top-bar layout with four tabs: Book a visit, Choose a time, My bookings, Messages
@@ -187,6 +189,7 @@ docker run --rm -p 8000:8000 --env-file .env hospital-appointment-agent
 │   ├── test_chain.py        # Extraction & orchestrator tests
 │   └── test_api.py          # FastAPI endpoint tests
 ├── docs/
+│   ├── logo.svg             # Project logo
 │   └── screenshots/         # UI screenshots for README
 ├── data/
 │   └── appointments.db      # SQLite store (bookings, SMS records)
