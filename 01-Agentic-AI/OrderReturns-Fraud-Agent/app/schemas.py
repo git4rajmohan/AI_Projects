@@ -97,6 +97,8 @@ class ReturnResponse(BaseModel):
     #: 'buyer_remorse'); 'unknown' until the classify node has run.
     item_condition: Optional[str] = None
     reason_text: Optional[str] = None
+    photo_provided: Optional[bool] = None
+    photo_url: Optional[str] = None
     refund_amount: Optional[float] = None
     shipping_fee: Optional[float] = None
     fraud_score: Optional[float] = None

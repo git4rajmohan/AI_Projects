@@ -28,22 +28,23 @@ Demonstrates a stateful business-process agent where AI interprets the request b
 
 **Highlights**
 
-- 🧠 4-path return workflow (auto-complete, photo-proof loop, manager approval, policy denial) driven by a single `StateGraph`
-- 🤖 LLM return-reason classifier (Ollama Cloud `gpt-oss:120b`) with deterministic keyword fallback — never breaks if the model is unreachable
-- 🚦 Deterministic fraud scoring (return velocity, no-photo-after-retries, high refund amount) gating a native `interrupt()` manager-approval step
-- 🗄️ SQLite checkpointing — every run is durable and resumable across server restarts, mid-interrupt included
-- 🖥️ Streamlit console with **Customer**, **Manager**, and **Pipeline** (workflow-stage dashboard) views
-- 🧪 149 pytest tests (unit + FastAPI integration; live-LLM tests behind a marker)
+- **4-path return workflow** (auto-complete, photo-proof loop, manager approval, policy denial) driven by a single `StateGraph`
+- **LLM return-reason classifier** (Ollama Cloud `gpt-oss:120b`) with deterministic keyword fallback — never breaks if the model is unreachable
+- **Deterministic fraud scoring** (return velocity, no-photo-after-retries, high refund amount) gating a native `interrupt()` manager-approval step
+- **SQLite checkpointing** — every run is durable and resumable across server restarts, mid-interrupt included
+- **Returns Desk (Streamlit)** with **Customer desk**, **Manager approvals**, and **Pipeline board** views, plus a **Live workflow** sidebar that tracks the seven stages and current output
+- **150 pytest tests** (148 offline + 2 live-LLM integration tests behind a marker)
 
 > 📄 **In-depth design docs:** [`docs/plan.md`](./docs/plan.md) (phased build plan) ·
 > [`docs/uiplan.md`](./docs/uiplan.md) (UI design) ·
-> [`docs/howtotest.md`](./docs/howtotest.md) (full test walkthrough)
+> [`docs/howtotest.md`](./docs/howtotest.md) (full test walkthrough) ·
+> [`userguide.html`](./userguide.html) (Returns Desk user guide)
 
-| Customer — track a return | Workflow pipeline dashboard |
+| Customer desk — completed return & 7-stage rail | Pipeline board — all returns across the stages |
 |:---:|:---:|
-| ![Customer view](./docs/screenshots/01-customer.png) | ![Pipeline view](./docs/screenshots/02-pipeline.png) |
-| **Manager console — approvals & fraud breakdown** | **API reference (FastAPI / Swagger)** |
-| ![Manager view](./docs/screenshots/03-manager.png) | ![API docs](./docs/screenshots/04-api-docs.png) |
+| ![Customer desk — completed buyer's remorse return](./docs/screenshots/01-customer.png) | ![Pipeline board — active, completed and denied returns](./docs/screenshots/02-pipeline.png) |
+| **Manager approvals — fraud score, breakdown & decision** | **Customer desk — photo proof and manager gate** |
+| ![Manager approvals — fraud risk breakdown and approve/reject controls](./docs/screenshots/03-manager.png) | ![Customer desk — damaged return with photo proof, Photo stage Done, awaiting manager approval](./docs/screenshots/04-photo-proof.png) |
 
 ## Architecture
 
@@ -129,9 +130,11 @@ Interactive API docs: <http://127.0.0.1:8000/docs>.
 
 ## Running the UI (Streamlit)
 
-A Streamlit console drives the backend end-to-end — a **Customer** view
-(start/track returns, photo resubmit) and a **Manager** view (pending
-approvals queue + all-returns table). No auth, manual refresh buttons.
+A Streamlit **Returns Desk** console drives the backend end-to-end — a
+**Customer desk** (start/track returns, photo upload or link, photo resubmit),
+a **Manager approvals** view (pending queue with fraud breakdown + all-returns
+table), and a **Pipeline board** (fleet view of the seven stages with audit
+trail). No auth, manual refresh buttons.
 
 ```powershell
 # terminal 1 — backend (use 8765 to dodge the Windows port-8000 conflict)
@@ -141,23 +144,37 @@ approvals queue + all-returns table). No auth, manual refresh buttons.
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-The UI defaults to `http://127.0.0.1:8765`; change it in the sidebar if your
-backend runs elsewhere.
+The UI defaults to `http://127.0.0.1:8765`; set the `API_BASE` environment
+variable if your backend runs elsewhere. The Backend API field is no longer
+shown in the sidebar.
 
 ### UI walkthrough (demo flows)
 
-1. **Buyer's remorse (auto-complete):** Customer → *Start a new return* →
-   pick `ORD-1002` (Wireless Headphones, $129.50) → reason "Changed my mind" →
-   **Submit** → status `completed` immediately (refund $123.51, $5.99 fee).
-2. **Photo loop:** pick `ORD-1002` again with reason "Headphones arrived
-   broken", no photo → status `awaiting_photo` → Track section → tick
-   *I have a photo*, enter a URL → **Submit photo** → `completed` (fee $0.00).
-3. **Manager approval:** pick `ORD-1001` (Ultrabook, $899) with any reason →
-   `awaiting_approval` → switch sidebar to **Manager** → the return appears in
-   *Pending approvals* (refund $893.01, fraud score 0.7) → add a note →
-   **Approve** → `completed` (or **Reject** → `rejected`).
-4. **Policy denial:** pick `ORD-1003` (Mechanical Keyboard, 45 days old) →
+1. **Buyer's remorse (auto-complete):** Customer desk → pick `ORD-1002`
+   (Wireless Headphones, $129.50) → reason "I changed my mind" → **No — not
+   right now** → **Submit return** → status `completed` immediately (refund
+   $123.51, $5.99 fee, Photo stage skipped).
+2. **Photo proof + manager gate:** pick `ORD-1001` (Ultrabook, $899) → reason
+   "Screen arrived cracked" → **Yes — I have one** → upload a PNG/JPG/WEBP or
+   paste an image link → **Submit return** → Photo stage is **Done** and the
+   return pauses at `awaiting_approval` (refund $899.00, $0.00 fee, fraud score
+   0.70). The uploaded file itself is not stored — the state keeps only
+   `uploaded://<filename>` (or the pasted URL) in `checkpoints.sqlite`.
+3. **Photo loop (no photo yet):** pick `ORD-1002` with reason "Headphones
+   arrived broken" and **No — not right now** → status `awaiting_photo` → in
+   the *Your return* card upload a photo/link and click **Send photo proof** →
+   Photo Done and `completed` ($0.00 fee), or continue without proof after the
+   retry limit → manager gate with `no_photo_proof`.
+4. **Manager approval:** switch the sidebar to **Manager approvals** → the
+   pending card shows refund, fee, fraud score and the fraud-risk breakdown →
+   add an optional **Manager note** → **Approve refund** → `completed` (or
+   **Reject refund** → `rejected`). **All returns** below lists every return.
+5. **Policy denial:** pick `ORD-1003` (Mechanical Keyboard, 45 days old) →
    `denied_policy` shown immediately.
+6. **Pipeline board:** switch the sidebar to **Pipeline board** → top counters
+   (Awaiting photo, Awaiting approval, Completed, Rejected, Denied) and grouped
+   return cards; expand a card for its workflow path, 7-stage rail, AI
+   classification and numbered audit trail.
 
 ## Example Flows (curl)
 
@@ -238,7 +255,7 @@ curl http://127.0.0.1:8000/returns/<thread_id>
 ## Tests
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -v              # full suite (142+ tests; live-LLM tests deselected)
+.venv\Scripts\python.exe -m pytest -v              # 148 offline tests pass; 2 live-LLM tests deselected
 .venv\Scripts\python.exe -m pytest -m integration  # 2 live Ollama Cloud tests (requires OLLAMA_API_KEY in .env)
 ```
 

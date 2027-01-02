@@ -114,7 +114,8 @@ class TestClassifyReasonMocked:
         builder.assert_not_called()
         assert result is ItemCondition.damaged_defective
 
-    def test_prompt_contains_reason_text(self):
+    def test_prompt_contains_reason_text(self, monkeypatch):
+        monkeypatch.setattr(llm_module.settings, "OLLAMA_API_KEY", "test-key")
         model = _mock_chat_model("buyer_remorse")
         with patch.object(llm_module, "build_chat_model", return_value=model):
             classify_reason("wrong size")

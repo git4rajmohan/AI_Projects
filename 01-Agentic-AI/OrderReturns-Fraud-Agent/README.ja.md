@@ -24,22 +24,23 @@ AI がリクエストを解釈する一方で、ポリシーと返金の判断�
 
 **ハイライト**
 
-- 🧠 単一の `StateGraph` が駆動する 4 経路の返品ワークフロー(自動完了、写真証憑ループ、マネージャー承認、ポリシー拒否)
-- 🤖 決定論的なキーワード フォールバック付き LLM 返品理由分類器(Ollama Cloud `gpt-oss:120b`)— モデルに到達できなくても決して壊れない
-- 🚦 ネイティブ `interrupt()` のマネージャー承認ステップへのゲートとなる決定論的な不正スコアリング(返品速度、リトライ後も写真なし、高額返金)
-- 🗄️ SQLite チェックポイント化 — 中断中のランを含め、すべてのランがサーバー再起動をまたいで永続化・再開可能
-- 🖥️ **Customer**、**Manager**、**Pipeline**(ワークフロー段階ダッシュボード)ビューを持つ Streamlit コンソール
-- 🧪 149 個の pytest テスト(ユニット + FastAPI 統合。ライブ LLM テストはマーカーの背後)
+- **4 経路の返品ワークフロー**(自動完了、写真証憑ループ、マネージャー承認、ポリシー拒否)を単一の `StateGraph` で駆動
+- **LLM 返品理由分類器**(Ollama Cloud `gpt-oss:120b`)と決定論的なキーワード フォールバック — モデルに到達できなくても壊れない
+- **決定論的な不正スコアリング**(返品速度、リトライ後も写真なし、高額返金)がネイティブ `interrupt()` のマネージャー承認ステップをゲート
+- **SQLite チェックポイント化** — 中断中のランを含め、すべてのランがサーバー再起動をまたいで永続化・再開可能
+- **Returns Desk(Streamlit)** — **Customer desk**、**Manager approvals**、**Pipeline board** の 3 ビューと、7 ステージと現在の出力を追うサイドバーの **Live workflow** パネル
+- **150 個の pytest テスト**(オフライン 148 個 + マーカー付きのライブ LLM 統合テスト 2 個)
 
 > 📄 **詳細な設計ドキュメント:** [`docs/plan.md`](./docs/plan.md)(フェーズ別ビルド計画)·
 > [`docs/uiplan.md`](./docs/uiplan.md)(UI 設計)·
-> [`docs/howtotest.md`](./docs/howtotest.md)(完全なテスト ウォークスルー)
+> [`docs/howtotest.md`](./docs/howtotest.md)(完全なテスト ウォークスルー)·
+> [`userguide.html`](./userguide.html)(Returns Desk ユーザーガイド)
 
-| Customer — 返品を追跡 | ワークフロー パイプライン ダッシュボード |
+| Customer desk — 完了した返品と 7 ステージ レール | Pipeline board — 全返品のステージ別ビュー |
 |:---:|:---:|
-| ![Customer view](./docs/screenshots/01-customer.png) | ![Pipeline view](./docs/screenshots/02-pipeline.png) |
-| **マネージャー コンソール — 承認 & 不正内訳** | **API リファレンス(FastAPI / Swagger)** |
-| ![Manager view](./docs/screenshots/03-manager.png) | ![API docs](./docs/screenshots/04-api-docs.png) |
+| ![Customer desk — 完了した購入後の気変わり返品](./docs/screenshots/01-customer.png) | ![Pipeline board — 進行中・完了・拒否の返品一覧](./docs/screenshots/02-pipeline.png) |
+| **Manager approvals — 不正スコア・内訳・承認判断** | **Customer desk — 写真証憑とマネージャー ゲート** |
+| ![Manager approvals — 不正リスク内訳と承認/却下ボタン](./docs/screenshots/03-manager.png) | ![Customer desk — 写真証憑付きの破損返品、Photo ステージ完了、マネージャー承認待ち](./docs/screenshots/04-photo-proof.png) |
 
 ## アーキテクチャ
 
@@ -113,7 +114,7 @@ copy .env.example .env   # then edit values
 
 ## UI の実行(Streamlit)
 
-Streamlit コンソールがバックエンドをエンドツーエンドで駆動します — **Customer** ビュー(返品の開始/追跡、写真再提出)と **Manager** ビュー(承認待ちキュー + 全返品テーブル)。認証なし、手動更新ボタンあり。
+Streamlit の **Returns Desk** コンソールがバックエンドをエンドツーエンドで駆動します — **Customer desk**(返品の開始/追跡、写真アップロードまたはリンク、写真の再提出)、**Manager approvals**(不正内訳付きの承認待ちキュー + 全返品テーブル)、**Pipeline board**(7 ステージと監査ログの一覧ビュー)。認証なし、手動更新ボタンあり。
 
 ```powershell
 # terminal 1 — backend (use 8765 to dodge the Windows port-8000 conflict)
@@ -123,14 +124,16 @@ Streamlit コンソールがバックエンドをエンドツーエンドで駆�
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-UI のデフォルトは `http://127.0.0.1:8765` です。バックエンドが別の場所で動いている場合はサイドバーで変更してください。
+UI のデフォルトは `http://127.0.0.1:8765` です。バックエンドが別の場所で動いている場合は `API_BASE` 環境変数を設定してください。サイドバーの Backend API 入力欄は表示されません。
 
 ### UI ウォークスルー(デモ フロー)
 
-1. **購入後の気変わり(自動完了):** Customer → *Start a new return* → `ORD-1002`(Wireless Headphones、$129.50)を選択 → 理由 "Changed my mind" → **Submit** → ステータスが即座に `completed`(返金 $123.51、手数料 $5.99)。
-2. **写真ループ:** 同じく `ORD-1002` を理由 "Headphones arrived broken" で選択、写真なし → ステータス `awaiting_photo` → Track セクション → *I have a photo* にチェック、URL を入力 → **Submit photo** → `completed`(手数料 $0.00)。
-3. **マネージャー承認:** `ORD-1001`(Ultrabook、$899)を任意の理由で選択 → `awaiting_approval` → サイドバーを **Manager** に切替 → 返品が *Pending approvals* に表示(返金 $893.01、不正スコア 0.7)→ ノートを追加 → **Approve** → `completed`(または **Reject** → `rejected`)。
-4. **ポリシー拒否:** `ORD-1003`(Mechanical Keyboard、45 日経過)を選択 → 即座に `denied_policy` を表示。
+1. **購入後の気変わり(自動完了):** Customer desk → `ORD-1002`(Wireless Headphones、$129.50)を選択 → 理由「I changed my mind」→ **No — not right now** → **Submit return** → 即座に `completed`(返金 $123.51、手数料 $5.99、Photo ステージはスキップ)。
+2. **写真証憑 + マネージャー ゲート:** `ORD-1001`(Ultrabook、$899)を選択 → 理由「Screen arrived cracked」→ **Yes — I have one** → PNG/JPG/WEBP をアップロードするか画像リンクを貼り付け → **Submit return** → Photo ステージが **Done** になり `awaiting_approval` で一時停止(返金 $899.00、手数料 $0.00、不正スコア 0.70)。アップロードされた画像ファイル自体は保存されず、状態には `uploaded://<filename>`(または貼り付けた URL)だけが `checkpoints.sqlite` に保存されます。
+3. **写真ループ(写真なし):** `ORD-1002` を理由「Headphones arrived broken」、**No — not right now** で選択 → `awaiting_photo` → *Your return* カードで写真/リンクを送信して **Send photo proof** → Photo Done で `completed`(手数料 $0.00)。リトライ上限後に写真なしで続行すると `no_photo_proof` 付きでマネージャー ゲートへ進みます。
+4. **マネージャー承認:** サイドバーを **Manager approvals** に切替 → 承認待ちカードに返金額・手数料・不正スコア・不正リスク内訳が表示 → 任意の **Manager note** を入力 → **Approve refund** → `completed`(または **Reject refund** → `rejected`)。下の **All returns** で全返品を確認できます。
+5. **ポリシー拒否:** `ORD-1003`(Mechanical Keyboard、45 日経過)を選択 → 即座に `denied_policy` を表示。
+6. **Pipeline board:** サイドバーを **Pipeline board** に切替 → 上部カウンター(Awaiting photo、Awaiting approval、Completed、Rejected、Denied)とグループ別カード。カードを展開するとワークフロー経路、7 ステージ レール、AI 分類、番号付き監査ログを確認できます。
 
 ## フロー例(curl)
 
@@ -209,7 +212,7 @@ curl http://127.0.0.1:8000/returns/<thread_id>
 ## テスト
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -v              # full suite (142+ tests; live-LLM tests deselected)
+.venv\Scripts\python.exe -m pytest -v              # オフライン 148 件が成功、ライブ LLM テスト 2 件はデフォルトで除外
 .venv\Scripts\python.exe -m pytest -m integration  # 2 live Ollama Cloud tests (requires OLLAMA_API_KEY in .env)
 ```
 

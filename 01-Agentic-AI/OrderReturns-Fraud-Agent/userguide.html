@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Order Returns &amp; Fraud Prevention Agent — User Guide</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --ink: #1c2430;
+    --muted: #5b6b7c;
+    --accent: #2563eb;
+    --accent-soft: #e8effd;
+    --green: #16a34a;
+    --green-soft: #e7f7ee;
+    --red: #dc2626;
+    --red-soft: #fdeaea;
+    --amber: #d97706;
+    --amber-soft: #fdf3e3;
+    --grey-soft: #eef1f6;
+    --border: #dbe2ec;
+    --radius: 14px;
+    --mono: "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+    color: #fff;
+    padding: 34px 24px 0;
+  }
+  .head-inner { max-width: 1100px; margin: 0 auto; }
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: .2px; }
+  header p.sub { color: #cfe0ff; margin-top: 6px; font-size: .98rem; }
+  .tabs {
+    display: flex; gap: 8px; margin-top: 22px; max-width: 1100px; margin-left: auto; margin-right: auto;
+  }
+  .tab-btn {
+    appearance: none; border: none; cursor: pointer;
+    padding: 12px 26px; font-size: 1rem; font-weight: 600;
+    border-radius: 12px 12px 0 0;
+    background: rgba(255,255,255,.15); color: #dbe9ff;
+    transition: background .15s ease, color .15s ease;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,.28); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); }
+  main { max-width: 1100px; margin: 0 auto; padding: 34px 24px 80px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 1.35rem; margin: 38px 0 14px; padding-top: 8px; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.08rem; margin: 24px 0 10px; }
+  p { margin: 10px 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 24px; margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(20,40,80,.05);
+  }
+  .lead { font-size: 1.05rem; color: var(--muted); }
+  ul, ol { margin: 8px 0 8px 24px; }
+  li { margin: 6px 0; }
+  code {
+    font-family: var(--mono); font-size: .88em;
+    background: var(--grey-soft); border-radius: 5px; padding: 2px 6px;
+  }
+  pre {
+    font-family: var(--mono); font-size: .85rem;
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 14px 18px; overflow-x: auto; margin: 14px 0; line-height: 1.65;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: .85rem; }
+  .pill {
+    display: inline-block; padding: 2px 12px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600; white-space: nowrap;
+  }
+  .pill.green  { background: var(--green-soft);  color: var(--green); }
+  .pill.amber  { background: var(--amber-soft);  color: var(--amber); }
+  .pill.red    { background: var(--red-soft);    color: var(--red); }
+  .pill.blue   { background: var(--accent-soft); color: var(--accent); }
+  .pill.grey   { background: var(--grey-soft);   color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--card);
+          border-radius: 10px; overflow: hidden; font-size: .93rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--accent-soft); color: #1e3a8a; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .note {
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+    padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: .95rem;
+  }
+  .note.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .stat { text-align: center; }
+  .stat .kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: .72rem; color: var(--muted); }
+  .stat .val { font-size: 2rem; font-weight: 700; color: var(--green); margin: 2px 0; }
+  .stat .lbl { font-size: .85rem; color: var(--muted); }
+  .diagram { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+             padding: 18px; margin: 16px 0; overflow-x: auto; }
+  .diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .diagram figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 10px; }
+  .step { display: flex; gap: 14px; margin: 14px 0; align-items: flex-start; }
+  .step .num {
+    flex: 0 0 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: .95rem;
+  }
+  .step h4 { font-size: 1rem; margin-bottom: 2px; }
+  .step p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .kbd { font-family: var(--mono); background: #fff; border: 1px solid var(--border);
+         border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-size: .82rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 26px; }
+  /* svg text default */
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+
+  .shot { margin: 20px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .10); }
+  .shot figcaption { margin-top: 8px; font-size: .86rem; color: var(--muted); line-height: 1.5; }
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <h1><a href="https://github.com/git4rajmohan/AI_Projects/tree/main/01-Agentic-AI/OrderReturns-Fraud-Agent" style="color:inherit;text-decoration:none;">Automated Order Returns &amp; Fraud Prevention Agent — Returns Desk</a></h1>
+    <p class="sub">Returns Desk guide: AI-assisted e-commerce returns with photo proof, deterministic policy checks and human manager approval for high-risk refunds.</p>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-pitch" onclick="showTab('pitch')">🚀 Elevator Pitch</button>
+      <button class="tab-btn" id="tab-btn-nontechnical" onclick="showTab('nontechnical')">👤 Non-Technical Guide</button>
+      <button class="tab-btn" id="tab-btn-technical" onclick="showTab('technical')">⚙️ Technical Guide</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================================================================== -->
+<!-- TAB 0 — ELEVATOR PITCH                                               -->
+<!-- ==================================================================== -->
+<section class="panel active" id="panel-pitch">
+
+  <h2>The 30-second pitch</h2>
+  <div class="card">
+    <p class="lead">
+      An online store's returns desk drowns in refund requests arriving as web forms, emails, and
+      support tickets. A person reads each reason, decides whether the item is truly defective,
+      checks the 30-day window, calculates the refund, screens for abuse, and routes the risky
+      ones to a manager — slow, inconsistent, and fraud still slips through.
+    </p>
+    <p>
+      <strong>This agent does that entire job in seconds.</strong> An LLM reads the free-form reason
+      and tags it as damaged/defective or change-of-mind. A LangGraph state machine applies the
+      deterministic policy — 30-day window, $0 vs $5.99 fee, a bounded photo-proof loop, fraud
+      scoring — and any high-value or high-risk return freezes mid-graph for a human manager's
+      one-click approval. Every super-step is checkpointed in SQLite, so even a server restart
+      loses nothing.
+    </p>
+    <p><strong>The safety line: the AI never sets a fee or a refund — code decides every dollar, and humans approve anything risky.</strong></p>
+  </div>
+
+  <h2>The one-line principle</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>🤖 AI classifies</h3>
+      <p>Reads messy reasons ("screen cracked on arrival", "not happy with it") and answers with one
+      constrained label: <code>damaged_defective</code> or <code>buyer_remorse</code>. A keyword
+      fallback keeps the pipeline running even when the AI is down — the AI never invents outcomes.</p>
+    </div>
+    <div class="card">
+      <h3>✅ Graph decides</h3>
+      <p>Policy window, photo-proof loop (≤ 3 retries, never deadlocks), fee math, fraud score,
+      approval thresholds — all deterministic nodes. Same input, same refund, every time.</p>
+    </div>
+    <div class="card">
+      <h3>🧑‍💼 Humans gate</h3>
+      <p>Refunds over $200 or a risk score ≥ 0.7 freeze the workflow via <code>interrupt()</code>. A
+      manager's Approve/Reject click resumes the run from exactly where it stopped.</p>
+    </div>
+  </div>
+
+  <h2>Why this is hard (and why it matters)</h2>
+  <div class="card">
+    <ul>
+      <li><strong>"It broke" can mean many things.</strong> Sarcasm, vagueness, unpredictable phrasing —
+      the classifier is constrained to a two-label enum via JSON-schema format mode, and malformed LLM
+      output never corrupts a refund: it falls back to a keyword classifier and the choice is recorded
+      in the decision log.</li>
+      <li><strong>A refund workflow must survive crashes.</strong> Every super-step is checkpointed into
+      <code>checkpoints.sqlite</code> via a <code>SqliteSaver</code> — kill the server mid-photo-loop or
+      mid-approval and the run resumes from the same gate on restart.</li>
+      <li><strong>The value is not the AI, it's the controlled refund.</strong> Bounded loops that never
+      deadlock, fraud signals that combine into a thresholded score, and a human gate before any money
+      over $200 moves — with a numbered audit trail of every decision.</li>
+    </ul>
+  </div>
+
+  <h2>How it works in one picture</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 980 230" width="980" role="img" aria-label="Elevator pitch flow">
+      <defs>
+        <marker id="ar0" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#5b6b7c"/>
+        </marker>
+        <marker id="ar0g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#16a34a"/>
+        </marker>
+      </defs>
+      <g font-size="13" font-weight="600" text-anchor="middle">
+        <rect x="15"  y="70" width="110" height="64" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="70"  y="97" fill="#334155">💬 Request</text>
+        <text x="70"  y="117" fill="#5b6b7c" font-weight="400" font-size="11">order + reason</text>
+
+        <rect x="160" y="70" width="110" height="64" rx="12" fill="#fff7ed" stroke="#d97706"/>
+        <text x="215" y="97" fill="#92400e">🤖 AI read</text>
+        <text x="215" y="117" fill="#5b6b7c" font-weight="400" font-size="11">→ damaged | remorse</text>
+
+        <rect x="305" y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+        <text x="360" y="97" fill="#1e3a8a">📜 Policy</text>
+        <text x="360" y="117" fill="#5b6b7c" font-weight="400" font-size="11">30-day window</text>
+
+        <rect x="450" y="70" width="110" height="64" rx="12" fill="#fdf3e3" stroke="#d97706"/>
+        <text x="505" y="97" fill="#92400e">📷 Photo</text>
+        <text x="505" y="117" fill="#5b6b7c" font-weight="400" font-size="11">proof if damaged</text>
+
+        <rect x="595" y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+        <text x="650" y="97" fill="#1e3a8a">💰 Fee + fraud</text>
+        <text x="650" y="117" fill="#5b6b7c" font-weight="400" font-size="11">fee · risk score</text>
+
+        <rect x="740" y="70" width="110" height="64" rx="12" fill="#fdeaea" stroke="#dc2626"/>
+        <text x="795" y="97" fill="#991b1b">🧑‍💼 Manager</text>
+        <text x="795" y="117" fill="#5b6b7c" font-weight="400" font-size="11">only if risky</text>
+
+        <rect x="885" y="70" width="85" height="64" rx="12" fill="#e7f7ee" stroke="#16a34a"/>
+        <text x="927" y="97" fill="#14532d">✅ Refund</text>
+        <text x="927" y="117" fill="#5b6b7c" font-weight="400" font-size="11">money sent</text>
+      </g>
+      <!-- arrows -->
+      <g stroke="#5b6b7c" stroke-width="2" fill="none">
+        <line x1="125" y1="102" x2="158" y2="102" marker-end="url(#ar0)"/>
+        <line x1="270" y1="102" x2="303" y2="102" marker-end="url(#ar0)"/>
+        <line x1="415" y1="102" x2="448" y2="102" marker-end="url(#ar0)"/>
+        <line x1="560" y1="102" x2="593" y2="102" marker-end="url(#ar0)"/>
+        <line x1="705" y1="102" x2="738" y2="102" marker-end="url(#ar0)"/>
+        <line x1="850" y1="102" x2="883" y2="102" marker-end="url(#ar0)"/>
+      </g>
+      <!-- low-risk skip over the manager gate -->
+      <g>
+        <path d="M 650 70 C 705 22, 870 22, 922 62" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#ar0g)" stroke-dasharray="5 4"/>
+        <text x="800" y="26" font-size="11" fill="#16a34a" text-anchor="middle">low-risk returns skip the manager gate</text>
+      </g>
+      <!-- denial / flag notes -->
+      <g>
+        <text x="15" y="160" font-size="11.5" fill="#dc2626">⛔ outside 30 days → stopped here, denied</text>
+        <text x="450" y="185" font-size="11.5" fill="#d97706">📷 no photo after 3 tries → proceeds, flagged +0.4 risk</text>
+      </g>
+    </svg>
+    <figcaption>Figure 0 — One request, seven deterministic checkpoints, one controlled refund. The AI only feeds stage 2.</figcaption>
+  </figure>
+
+  <h2>Numbers from the shipped build</h2>
+  <div class="grid3">
+    <div class="card stat"><div class="kicker">Test suites</div><div class="val">148</div><div class="lbl">offline pytest cases, LLM mocked (plus 2 live-LLM tests)</div></div>
+    <div class="card stat"><div class="kicker">API routes</div><div class="val">7</div><div class="lbl">plus auto OpenAPI docs at /docs</div></div>
+    <div class="card stat"><div class="kicker">Human gates</div><div class="val">2</div><div class="lbl">interrupt() pauses: photo + manager</div></div>
+  </div>
+
+  <div class="note ok">
+    <strong>The signal:</strong> you can put an LLM inside a money-moving workflow while keeping
+    determinism, bounded loops, and auditability — because the AI only classifies, the graph computes
+    every fee and score, <code>interrupt()</code> freezes the run for humans, and SQLite checkpoints
+    remember every step.
+  </div>
+
+</section>
+
+<!-- ==================================================================== -->
+<!-- TAB 1 — NON-TECHNICAL                                                -->
+<!-- ==================================================================== -->
+<section class="panel" id="panel-nontechnical">
+
+  <h2>What is this app?</h2>
+  <div class="card">
+    <p class="lead">
+      This is a <strong>self-service returns assistant</strong> for an online store. When a customer
+      wants to send something back, the app reads their request, checks the store's return policy,
+      asks for a photo when needed, calculates the refund, screens for fraud, and either pays the
+      refund automatically or escalates it to a human manager — all within seconds.
+    </p>
+    <p>
+      Think of it as a very thorough returns clerk that never sleeps: it follows the store's rules
+      exactly, it never gets tired of asking for photos, and it knows when a return looks suspicious
+      enough to hand over to a real person. The only time a human gets involved is when the money —
+      or the risk — is high enough to justify it.
+    </p>
+  </div>
+
+  <h2>The journey of a return</h2>
+  <p>Every return request travels through the same seven checkpoints. Most returns breeze through in one go; some pause along the way and wait for a photo or a manager decision.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 980 210" width="980" role="img" aria-label="Seven-stage return pipeline">
+      <defs>
+        <marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#5b6b7c"/>
+        </marker>
+      </defs>
+      <g font-size="13" font-weight="600" text-anchor="middle">
+        <!-- stage boxes -->
+        <g>
+          <rect x="15"  y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+          <text x="70"  y="97" fill="#1e3a8a">1. Policy</text>
+          <text x="70"  y="117" fill="#5b6b7c" font-weight="400" font-size="11">30-day window</text>
+        </g>
+        <g>
+          <rect x="160" y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+          <text x="215" y="97" fill="#1e3a8a">2. AI Classify</text>
+          <text x="215" y="117" fill="#5b6b7c" font-weight="400" font-size="11">reads the reason</text>
+        </g>
+        <g>
+          <rect x="305" y="70" width="110" height="64" rx="12" fill="#fdf3e3" stroke="#d97706"/>
+          <text x="360" y="97" fill="#92400e">3. Photo</text>
+          <text x="360" y="117" fill="#5b6b7c" font-weight="400" font-size="11">proof if damaged</text>
+        </g>
+        <g>
+          <rect x="450" y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+          <text x="505" y="97" fill="#1e3a8a">4. Fee</text>
+          <text x="505" y="117" fill="#5b6b7c" font-weight="400" font-size="11">$0 or $5.99</text>
+        </g>
+        <g>
+          <rect x="595" y="70" width="110" height="64" rx="12" fill="#e8effd" stroke="#2563eb"/>
+          <text x="650" y="97" fill="#1e3a8a">5. Fraud</text>
+          <text x="650" y="117" fill="#5b6b7c" font-weight="400" font-size="11">risk score</text>
+        </g>
+        <g>
+          <rect x="740" y="70" width="110" height="64" rx="12" fill="#fdeaea" stroke="#dc2626"/>
+          <text x="795" y="97" fill="#991b1b">6. Manager</text>
+          <text x="795" y="117" fill="#5b6b7c" font-weight="400" font-size="11">only if risky</text>
+        </g>
+        <g>
+          <rect x="885" y="70" width="85" height="64" rx="12" fill="#e7f7ee" stroke="#16a34a"/>
+          <text x="927" y="97" fill="#14532d">7. Refund</text>
+          <text x="927" y="117" fill="#5b6b7c" font-weight="400" font-size="11">money sent</text>
+        </g>
+      </g>
+      <!-- arrows -->
+      <g stroke="#5b6b7c" stroke-width="2" fill="none">
+        <line x1="125" y1="102" x2="158" y2="102" marker-end="url(#ar1)"/>
+        <line x1="270" y1="102" x2="303" y2="102" marker-end="url(#ar1)"/>
+        <line x1="415" y1="102" x2="448" y2="102" marker-end="url(#ar1)"/>
+        <line x1="560" y1="102" x2="593" y2="102" marker-end="url(#ar1)"/>
+        <line x1="705" y1="102" x2="738" y2="102" marker-end="url(#ar1)"/>
+        <line x1="850" y1="102" x2="883" y2="102" marker-end="url(#ar1)"/>
+      </g>
+      <!-- skip arrow over manager -->
+      <g>
+        <path d="M 705 70 C 760 25, 865 25, 915 62" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#ar1)" stroke-dasharray="5 4"/>
+        <text x="810" y="28" font-size="11" fill="#16a34a" text-anchor="middle">low-risk returns skip this stage</text>
+      </g>
+      <!-- denial note -->
+      <g>
+        <text x="70" y="160" font-size="11.5" fill="#dc2626">⛔ outside 30 days → stopped here</text>
+      </g>
+    </svg>
+    <figcaption>Figure 1 — The seven checkpoints every return passes through (most returns skip stage 6 entirely).</figcaption>
+  </figure>
+
+  <div class="step"><div class="num">1</div><div><h4>Policy check</h4><p>Was the order placed within the last 30 days? Older orders (or unknown orders) are politely refused right away.</p></div></div>
+  <div class="step"><div class="num">2</div><div><h4>AI reads the reason</h4><p>An AI language model reads what the customer typed and decides: is the item <em>broken/defective</em>, or is this a <em>"changed my mind"</em> return? This matters because broken items are refunded for free, while change-of-mind returns carry a small $5.99 shipping fee.</p></div></div>
+  <div class="step"><div class="num">3</div><div><h4>Photo proof (when claimed damaged)</h4><p>If the customer says the item arrived broken but didn't attach a photo, the return pauses and asks for one. The customer gets up to three chances. If no photo ever arrives, the return still proceeds — but it gets flagged for extra scrutiny.</p></div></div>
+  <div class="step"><div class="num">4</div><div><h4>Fee calculation</h4><p>Damaged or defective → <strong>$0.00</strong> shipping fee. Change of mind → <strong>$5.99</strong>. The refund is the item value minus this fee.</p></div></div>
+  <div class="step"><div class="num">5</div><div><h4>Fraud screening</h4><p>The app checks a few simple signals (explained below) and produces a risk score from 0 to 1.</p></div></div>
+  <div class="step"><div class="num">6</div><div><h4>Manager approval (only when needed)</h4><p>High-value refunds (over $200) or high-risk returns pause here. A manager reviews and clicks Approve or Reject. Everyone else skips this stage.</p></div></div>
+  <div class="step"><div class="num">7</div><div><h4>Refund</h4><p>The money is released and the return is marked <span class="pill green">completed</span>.</p></div></div>
+
+  <h2>Where the AI comes in</h2>
+  <div class="card">
+    <h3>🤖 The AI language model (LLM)</h3>
+    <p>
+      Customers write return reasons in their own words — <em>"changed my mind"</em>, <em>"screen
+      cracked on arrival"</em>, <em>"not happy with it"</em>, or something completely unpredictable.
+      A fixed list of keywords can never cover all of that. So the app sends the customer's text to a
+      large language model (LLM) — the same kind of AI behind modern chatbots — and asks it a single
+      question: <em>"Is this item broken/defective, or is this a change-of-mind return?"</em>
+    </p>
+    <p>
+      The AI is <strong>constrained to answer with exactly one of two labels</strong> —
+      <code>damaged_defective</code> or <code>buyer_remorse</code> — so it can't ramble or go off
+      topic. Its answer decides whether the return gets a free shipping fee or a $5.99 fee, and
+      whether a photo is required.
+    </p>
+    <p>
+      <strong>Safety net:</strong> if the AI service is slow, offline, or returns something the app
+      can't understand, the app silently switches to a simple keyword check instead. The returns
+      process <em>never stops</em> because of an AI problem.
+    </p>
+  </div>
+
+  <h2>How fraud protection works</h2>
+  <p>The app doesn't try to read minds — it watches <em>patterns</em>. Three signals add points to a risk score:</p>
+  <div class="card">
+    <table>
+      <tr><th>Signal</th><th>What it watches</th><th>Score added</th></tr>
+      <tr><td>🔁 <strong>Too many returns</strong></td><td>The same customer has made 3 or more returns in the last 30 days.</td><td>+0.4</td></tr>
+      <tr><td>📷 <strong>No photo, ever</strong></td><td>Claimed "damaged" but never provided a photo, even after 3 chances.</td><td>+0.4</td></tr>
+      <tr><td>💰 <strong>Big refund</strong></td><td>The refund amount is over $500.</td><td>+0.3</td></tr>
+    </table>
+    <p>A score of <strong>0.7 or higher</strong> (or any refund over <strong>$200</strong>) routes the return to a human manager before any money moves.</p>
+    <div class="note">
+      <strong>Example:</strong> a $899 laptop return from a customer who already returned two other items
+      recently scores <code>0.4 + 0.3 = 0.7</code> → manager must approve. A $15 cable return from a
+      first-time returner scores <code>0.0</code> → refunded instantly.
+    </div>
+  </div>
+
+  <h2>Understanding the status chips</h2>
+  <div class="card">
+    <table>
+      <tr><th>Status</th><th>Meaning</th><th>Who acts next?</th></tr>
+      <tr><td><span class="pill grey">pending</span></td><td>Received, not yet processed.</td><td>The app (moments)</td></tr>
+      <tr><td><span class="pill amber">awaiting_photo</span></td><td>Damaged claim needs photo proof.</td><td><strong>Customer</strong> — upload a photo</td></tr>
+      <tr><td><span class="pill amber">awaiting_approval</span></td><td>High value or high risk.</td><td><strong>Manager</strong> — approve or reject</td></tr>
+      <tr><td><span class="pill green">completed</span></td><td>Refund paid. 🎉</td><td>Nobody — done</td></tr>
+      <tr><td><span class="pill red">rejected</span></td><td>Manager declined the return.</td><td>Nobody — done</td></tr>
+      <tr><td><span class="pill red">denied_policy</span></td><td>Order older than 30 days (or unknown).</td><td>Nobody — done</td></tr>
+    </table>
+  </div>
+
+  <h2>How to use it — Customer desk</h2>
+  <div class="card">
+    <p>The Streamlit app is the <strong>Returns Desk</strong>. It opens on the <strong>Customer desk</strong> view. The sidebar switches between <strong>Customer desk</strong>, <strong>Manager approvals</strong> and <strong>Pipeline board</strong>, and shows the <strong>Live workflow</strong> panel for the return you are tracking.</p>
+    <ol>
+      <li><strong>Pick an order</strong> from the <em>Order</em> dropdown. Each option shows the order ID, item name and price; the order preview underneath shows the item SKU and order date.</li>
+      <li><strong>Describe the problem</strong> in your own words, e.g. <em>"Headphones arrived cracked"</em> or <em>"Changed my mind — the headphones are too heavy"</em>.</li>
+      <li><strong>Add photo proof if you have it.</strong> Choose <em>"Yes — I have one"</em>, then upload a PNG/JPG/WEBP file or paste an image link. Choose <em>"No — not right now"</em> if you do not have a photo; a damaged claim will pause at the Photo stage and ask again (up to 3 attempts).</li>
+      <li>Click <span class="kbd">Submit return</span>. The result appears under <strong>Your return</strong>, with the status chip, message banner, 7-stage rail, refund, shipping fee and issue type. The sidebar Live workflow updates to the same stages.</li>
+    </ol>
+    <p>To revisit a return later, paste its <strong>Thread ID</strong> into the <em>Track a return</em> box and click <span class="kbd">Show my return</span> (or <span class="kbd">Refresh status</span>).</p>
+    <div class="note">
+      <strong>Photo proof notes:</strong> supplying a photo with the initial request marks the <strong>Photo</strong> stage as <strong>Done</strong> and skips the photo pause. The UI sends <code>uploaded://&lt;filename&gt;</code> (or the pasted URL) as proof; the uploaded image bytes are kept only in the browser/Streamlit session and are <strong>not saved to disk or the database</strong>. If a damaged return pauses at <span class="pill amber">awaiting_photo</span>, the tracked return card offers <em>Send photo proof</em> or <em>I don't have a photo — continue without proof</em>.
+    </div>
+    <div class="note warn"><strong>Heads-up:</strong> orders older than 30 days (like ORD-1003 and ORD-1005 in the demo data) are always denied — that is the policy check, not a bug.</div>
+    <figure class="shot">
+      <img src="docs/screenshots/04-photo-proof.png" alt="Customer desk showing Order ORD-1001 with photo proof attached, Photo stage Done, and awaiting manager approval">
+      <figcaption>Customer desk — damaged return ORD-1001 with photo proof attached. The Photo stage is Done (file: demo-damage.png) and the $899 refund is waiting for manager approval.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="docs/screenshots/01-customer.png" alt="Customer desk showing a completed buyer's remorse return with refund $123.51">
+      <figcaption>Customer desk — buyer's remorse return ORD-1002 auto-completed: refund $123.51, $5.99 shipping fee, Photo stage skipped because no damage photo was needed.</figcaption>
+    </figure>
+  </div>
+
+  <h2>How to use it — Manager approvals</h2>
+  <div class="card">
+    <p>Switch with the sidebar button <strong>Manager approvals</strong>. This view lists every return paused at the human gate (<span class="pill amber">awaiting_approval</span>):</p>
+    <ul>
+      <li>Each pending card shows the return request, 7-stage rail, refund, shipping fee, fraud score, next action, AI classification and the <strong>Fraud risk</strong> breakdown with the exact points added by each rule.</li>
+      <li>Type an optional <strong>Manager note</strong>, then click <span class="kbd">Approve refund</span> or <span class="kbd">Reject refund</span>. Approving resumes the checkpointed workflow and pays the refund; rejecting closes it with no refund. The note is stored with the return.</li>
+      <li>The <strong>All returns</strong> table below lists the full history (thread, status, order, item, refund, fraud score) with a status filter and refresh buttons.</li>
+    </ul>
+    <figure class="shot">
+      <img src="docs/screenshots/03-manager.png" alt="Manager approvals view showing Order ORD-1001, fraud score 0.70, fraud risk breakdown, manager note field, Approve refund and Reject refund buttons, and all returns table">
+      <figcaption>Manager approvals — high-value damaged return ORD-1001 paused at the manager gate. The fraud score is 0.70 (+0.40 return velocity, +0.30 refund over $500); the manager note, approve/reject buttons and all-returns table sit below.</figcaption>
+    </figure>
+  </div>
+
+  <h2>How to use it — Pipeline board</h2>
+  <div class="card">
+    <p>Switch with the sidebar button <strong>Pipeline board</strong> for the bird's-eye view of every return across the seven stages:</p>
+    <ul>
+      <li>Top counters show <strong>Awaiting photo</strong>, <strong>Awaiting approval</strong>, <strong>Completed</strong>, <strong>Rejected</strong> and <strong>Denied</strong>, followed by the stage legend.</li>
+      <li>Returns are grouped under <strong>Active — needs a decision</strong>, <strong>Completed</strong> and <strong>Rejected / denied</strong>. Expand a card to see its workflow path badge (Buyer's remorse / Photo loop / Manager gate / Policy denial), 7-stage rail with timings/attempts, AI classification and numbered audit trail.</li>
+    </ul>
+    <figure class="shot">
+      <img src="docs/screenshots/02-pipeline.png" alt="Pipeline board showing counts for awaiting photo, awaiting approval, completed, rejected and denied, with an awaiting-photo return card expanded">
+      <figcaption>Pipeline board — fleet overview after the demo flows: one return awaiting photo proof, two completed, one denied by policy, with the active return's Photo loop stages expanded.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Frequently asked questions</h2>
+  <div class="card">
+    <h3>Why is my refund $5.99 less than what I paid?</h3>
+    <p>Change-of-mind returns carry a $5.99 return-shipping fee. Items that arrived damaged or defective are refunded in full, $0.00 fee.</p>
+    <h3>Why does a manager need to approve my return?</h3>
+    <p>Either the refund is over $200, or the fraud screen scored your return at 0.7+. It's not an accusation — it's a control step before money moves. A manager can approve in seconds.</p>
+    <h3>I claimed "damaged" but have no photo. What happens?</h3>
+    <p>The return waits for a photo (3 chances). If none arrives, the workflow continues but is flagged <code>no_photo_proof</code> (+0.4 fraud score), which usually sends it to a manager.</p>
+    <h3>Does the AI decide whether I get my money back?</h3>
+    <p>No. The AI only reads your reason and tags it as "broken" vs "change of mind" — that changes the fee and whether a photo is requested. Every refund amount, risk score, and approval decision follows fixed, auditable rules. A human makes the final call whenever risk is high.</p>
+    <h3>What if the app or the AI crashes mid-return?</h3>
+    <p>Nothing is lost. The return is saved to a database at every step, so it resumes exactly where it left off — even after a full server restart.</p>
+  </div>
+
+</section>
+
+<!-- ==================================================================== -->
+<!-- TAB 2 — TECHNICAL                                                    -->
+<!-- ==================================================================== -->
+<section class="panel" id="panel-technical">
+
+  <h2>System overview</h2>
+  <p>The service is a <strong>LangGraph state machine</strong> exposed over a <strong>FastAPI</strong> HTTP layer, with a
+  <strong>Streamlit</strong> console in front and <strong>SQLite checkpointing</strong> underneath for durable, resumable workflow state.
+  The return-reason classifier is an <strong>Ollama Cloud LLM</strong> (<code>gpt-oss:120b</code>) with a deterministic keyword fallback.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 980 400" width="980" role="img" aria-label="System architecture">
+      <defs>
+        <marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#334155"/>
+        </marker>
+      </defs>
+      <g font-size="13">
+        <!-- Browser -->
+        <rect x="20" y="40" width="180" height="110" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="110" y="68" text-anchor="middle" font-weight="700" fill="#334155">Browser</text>
+        <text x="110" y="90" text-anchor="middle" fill="#5b6b7c" font-size="11">Streamlit UI</text>
+        <text x="110" y="107" text-anchor="middle" fill="#5b6b7c" font-size="11">streamlit_app.py</text>
+        <text x="110" y="124" text-anchor="middle" fill="#5b6b7c" font-size="11">Returns Desk views</text>
+        <text x="110" y="141" text-anchor="middle" fill="#5b6b7c" font-size="11">:8501</text>
+
+        <!-- FastAPI -->
+        <rect x="290" y="40" width="200" height="110" rx="12" fill="#e8effd" stroke="#2563eb"/>
+        <text x="390" y="68" text-anchor="middle" font-weight="700" fill="#1e3a8a">FastAPI</text>
+        <text x="390" y="90" text-anchor="middle" fill="#5b6b7c" font-size="11">app/main.py</text>
+        <text x="390" y="107" text-anchor="middle" fill="#5b6b7c" font-size="11">POST /returns · /photo</text>
+        <text x="390" y="124" text-anchor="middle" fill="#5b6b7c" font-size="11">/approve · /reject · GETs</text>
+        <text x="390" y="141" text-anchor="middle" fill="#5b6b7c" font-size="11">Pydantic v2 contracts</text>
+
+        <!-- LangGraph -->
+        <rect x="580" y="20" width="220" height="150" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
+        <text x="690" y="48" text-anchor="middle" font-weight="700" fill="#4c1d95">LangGraph engine</text>
+        <text x="690" y="70" text-anchor="middle" fill="#5b6b7c" font-size="11">app/graph.py — StateGraph</text>
+        <text x="690" y="88" text-anchor="middle" fill="#5b6b7c" font-size="11">9 nodes · conditional edges</text>
+        <text x="690" y="106" text-anchor="middle" fill="#5b6b7c" font-size="11">interrupt() × 2 (photo, manager)</text>
+        <text x="690" y="124" text-anchor="middle" fill="#5b6b7c" font-size="11">Business rules in app/services.py</text>
+        <text x="690" y="142" text-anchor="middle" fill="#5b6b7c" font-size="11">mock orders · fees · fraud · gateway</text>
+
+        <!-- SQLite -->
+        <rect x="580" y="230" width="220" height="90" rx="12" fill="#ecfdf5" stroke="#16a34a"/>
+        <text x="690" y="258" text-anchor="middle" font-weight="700" fill="#14532d">SQLite checkpointer</text>
+        <text x="690" y="280" text-anchor="middle" fill="#5b6b7c" font-size="11">checkpoints.sqlite</text>
+        <text x="690" y="298" text-anchor="middle" fill="#5b6b7c" font-size="11">every super-step persisted</text>
+        <text x="690" y="316" text-anchor="middle" fill="#5b6b7c" font-size="11">survives restarts mid-interrupt</text>
+
+        <!-- Ollama -->
+        <rect x="290" y="230" width="200" height="90" rx="12" fill="#fff7ed" stroke="#d97706"/>
+        <text x="390" y="258" text-anchor="middle" font-weight="700" fill="#92400e">Ollama Cloud LLM</text>
+        <text x="390" y="280" text-anchor="middle" fill="#5b6b7c" font-size="11">gpt-oss:120b (ChatOllama)</text>
+        <text x="390" y="298" text-anchor="middle" fill="#5b6b7c" font-size="11">JSON-schema format mode</text>
+        <text x="390" y="316" text-anchor="middle" fill="#5b6b7c" font-size="11">keyword fallback on failure</text>
+
+        <!-- Payment -->
+        <rect x="850" y="120" width="110" height="80" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="905" y="152" text-anchor="middle" font-weight="700" fill="#334155" font-size="12">Payment</text>
+        <text x="905" y="170" text-anchor="middle" fill="#5b6b7c" font-size="11">mock gateway</text>
+      </g>
+      <!-- arrows -->
+      <g stroke="#334155" stroke-width="2" fill="none">
+        <line x1="200" y1="95" x2="288" y2="95" marker-end="url(#ar2)"/>
+        <line x1="490" y1="95" x2="578" y2="95" marker-end="url(#ar2)"/>
+        <line x1="690" y1="170" x2="690" y2="228" marker-end="url(#ar2)"/>
+        <line x1="580" y1="120" x2="492" y2="255" marker-end="url(#ar2)"/>
+        <line x1="800" y1="165" x2="848" y2="160" marker-end="url(#ar2)"/>
+      </g>
+      <g font-size="10.5" fill="#64748b">
+        <text x="230" y="88" text-anchor="middle">HTTP JSON</text>
+        <text x="540" y="88" text-anchor="middle">invoke / resume</text>
+        <text x="720" y="205">checkpoint read/write</text>
+        <text x="500" y="185" text-anchor="middle">classify_reason()</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — Component architecture. The LLM is only consulted in stage 2; everything else is deterministic.</figcaption>
+  </figure>
+
+  <h2>The state machine in full</h2>
+  <p>Defined in <code>app/graph.py</code> as a <code>StateGraph(ReturnState)</code> with nine nodes and five conditional edges.
+  Two nodes call LangGraph's native <code>interrupt()</code>, which is what makes the human-in-the-loop pauses possible.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 1000 620" width="1000" role="img" aria-label="LangGraph state machine">
+      <defs>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/>
+        </marker>
+        <marker id="ar3r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#d97706"/>
+        </marker>
+        <marker id="ar3g" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#16a34a"/>
+        </marker>
+        <marker id="ar3b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#dc2626"/>
+        </marker>
+      </defs>
+      <g font-size="12.5" text-anchor="middle">
+        <!-- START -->
+        <circle cx="70" cy="70" r="16" fill="#334155"/>
+        <text x="70" y="108" fill="#5b6b7c" font-size="11">START</text>
+
+        <!-- validate_policy -->
+        <rect x="140" y="40" width="160" height="60" rx="10" fill="#e8effd" stroke="#2563eb"/>
+        <text x="220" y="65" fill="#1e3a8a" font-weight="600">validate_policy</text>
+        <text x="220" y="84" fill="#5b6b7c" font-size="10.5">order lookup · 30-day window</text>
+
+        <!-- reject_policy -->
+        <rect x="140" y="170" width="160" height="56" rx="10" fill="#fdeaea" stroke="#dc2626"/>
+        <text x="220" y="194" fill="#991b1b" font-weight="600">reject_policy</text>
+        <text x="220" y="212" fill="#5b6b7c" font-size="10.5">→ denied_policy · END</text>
+
+        <!-- classify_condition -->
+        <rect x="380" y="40" width="170" height="60" rx="10" fill="#fff7ed" stroke="#d97706"/>
+        <text x="465" y="65" fill="#92400e" font-weight="600">classify_condition</text>
+        <text x="465" y="84" fill="#5b6b7c" font-size="10.5">LLM (Ollama) + fallback</text>
+
+        <!-- check_photo_proof -->
+        <rect x="620" y="40" width="180" height="60" rx="10" fill="#fdf3e3" stroke="#d97706" stroke-width="2.5"/>
+        <text x="710" y="65" fill="#92400e" font-weight="700">check_photo_proof</text>
+        <text x="710" y="84" fill="#5b6b7c" font-size="10.5">interrupt() loop · ≤3 retries</text>
+
+        <!-- calculate_fee -->
+        <rect x="640" y="170" width="140" height="56" rx="10" fill="#e8effd" stroke="#2563eb"/>
+        <text x="710" y="194" fill="#1e3a8a" font-weight="600">calculate_fee</text>
+        <text x="710" y="212" fill="#5b6b7c" font-size="10.5">$0 damaged · $5.99 remorse</text>
+
+        <!-- fraud_check -->
+        <rect x="620" y="280" width="180" height="60" rx="10" fill="#e8effd" stroke="#2563eb"/>
+        <text x="710" y="305" fill="#1e3a8a" font-weight="600">fraud_check</text>
+        <text x="710" y="324" fill="#5b6b7c" font-size="10.5">score · flags · refund amount</text>
+
+        <!-- human_gate -->
+        <rect x="600" y="400" width="220" height="64" rx="10" fill="#fdeaea" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="710" y="426" fill="#991b1b" font-weight="700">human_gate</text>
+        <text x="710" y="446" fill="#5b6b7c" font-size="10.5">interrupt() · awaiting_approval</text>
+
+        <!-- finalize_refund -->
+        <rect x="290" y="395" width="180" height="64" rx="10" fill="#ecfdf5" stroke="#16a34a"/>
+        <text x="380" y="421" fill="#14532d" font-weight="700">finalize_refund</text>
+        <text x="380" y="441" fill="#5b6b7c" font-size="10.5">gateway → completed · END</text>
+
+        <!-- reject_by_manager -->
+        <rect x="290" y="520" width="180" height="56" rx="10" fill="#fdeaea" stroke="#dc2626"/>
+        <text x="380" y="544" fill="#991b1b" font-weight="600">reject_by_manager</text>
+        <text x="380" y="562" fill="#5b6b7c" font-size="10.5">→ rejected · END</text>
+      </g>
+
+      <!-- edges -->
+      <g stroke="#475569" stroke-width="2" fill="none">
+        <line x1="86"  y1="70"  x2="138" y2="70"  marker-end="url(#ar3)"/>
+        <line x1="310" y1="70"  x2="378" y2="70"  marker-end="url(#ar3)"/>
+        <line x1="550" y1="70"  x2="618" y2="70"  marker-end="url(#ar3)"/>
+        <line x1="710" y1="100" x2="710" y2="168" marker-end="url(#ar3)"/>
+        <line x1="710" y1="230" x2="710" y2="278" marker-end="url(#ar3)"/>
+        <line x1="710" y1="340" x2="710" y2="398" marker-end="url(#ar3)"/>
+        <line x1="600" y1="432" x2="472" y2="430" marker-end="url(#ar3g)"/>
+        <line x1="600" y1="450" x2="472" y2="545" marker-end="url(#ar3b)"/>
+      </g>
+      <!-- policy denial edge -->
+      <g>
+        <path d="M 220 100 C 220 135, 220 140, 220 168" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar3b)"/>
+        <text x="232" y="140" font-size="10.5" fill="#dc2626">denied</text>
+      </g>
+      <!-- low risk skip -->
+      <g>
+        <path d="M 620 300 C 480 300, 470 380, 472 408" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#ar3g)"/>
+        <text x="520" y="330" font-size="10.5" fill="#16a34a">clean &amp; ≤ $200</text>
+      </g>
+      <!-- photo self-loop -->
+      <g>
+        <path d="M 800 55 C 860 30, 860 110, 802 88" stroke="#d97706" stroke-width="2" fill="none" marker-end="url(#ar3r)"/>
+        <text x="856" y="66" font-size="10" fill="#d97706" text-anchor="middle">loop back</text>
+        <text x="856" y="78" font-size="10" fill="#d97706" text-anchor="middle">(retries)</text>
+      </g>
+      <!-- human gate self-loop (first pass) -->
+      <g>
+        <path d="M 820 410 C 890 385, 890 480, 822 456" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar3b)"/>
+        <text x="900" y="424" font-size="10" fill="#dc2626" text-anchor="middle">1st pass sets</text>
+        <text x="900" y="436" font-size="10" fill="#dc2626" text-anchor="middle">awaiting_approval,</text>
+        <text x="900" y="448" font-size="10" fill="#dc2626" text-anchor="middle">loops back → interrupt</text>
+      </g>
+      <!-- labels -->
+      <g font-size="10.5" fill="#64748b">
+        <text x="640" y="160">proof received /</text>
+        <text x="640" y="172">retries exhausted</text>
+        <text x="760" y="255" font-size="10.5">always</text>
+        <text x="560" y="390" font-size="10.5">refund &gt; $200 · score ≥ 0.7 ·</text>
+        <text x="560" y="402" font-size="10.5">no_photo_proof flag</text>
+        <text x="560" y="425" font-size="10.5" fill="#16a34a">approve</text>
+        <text x="560" y="505" font-size="10.5" fill="#dc2626">reject</text>
+      </g>
+      <!-- legend -->
+      <g font-size="11">
+        <rect x="20" y="480" width="230" height="110" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="34" y="502" font-weight="700" fill="#334155">Legend</text>
+        <rect x="34" y="512" width="14" height="14" rx="3" fill="#fdf3e3" stroke="#d97706" stroke-width="2.5"/>
+        <text x="56" y="524" fill="#5b6b7c">interrupt() gate (pauses run)</text>
+        <rect x="34" y="534" width="14" height="14" rx="3" fill="#e7f7ee" stroke="#16a34a"/>
+        <text x="56" y="546" fill="#5b6b7c">success path</text>
+        <rect x="34" y="556" width="14" height="14" rx="3" fill="#fdeaea" stroke="#dc2626"/>
+        <text x="56" y="568" fill="#5b6b7c">rejection / denial paths</text>
+        <text x="34" y="586" fill="#5b6b7c" font-size="10">thick border = bounded loop node</text>
+      </g>
+    </svg>
+    <figcaption>Figure 3 — Complete LangGraph topology (<code>app/graph.py</code>). Edge routers are pure functions on <code>ReturnState</code>.</figcaption>
+  </figure>
+
+  <h2>Interrupts &amp; checkpointing — the human-in-the-loop mechanism</h2>
+  <div class="card">
+    <p>LangGraph's <code>interrupt()</code> throws a special signal that stops the graph <em>inside a node</em> and
+    serializes the entire <code>ReturnState</code> (plus node position) into <code>checkpoints.sqlite</code> via a
+    <code>SqliteSaver</code>. The HTTP call that started the run returns immediately with the pause status
+    (<code>awaiting_photo</code> / <code>awaiting_approval</code>) and the caller's <code>next_action</code>.</p>
+    <p>Both gate nodes are <strong>two-pass</strong>: the first pass sets the pause status and a conditional edge loops
+    back into the same node; the second pass calls <code>interrupt()</code> and the graph suspends. A later HTTP
+    request resumes with <code>Command(resume=...)</code>, the interrupt returns that payload as the node's
+    "return value", and execution continues from exactly that instruction pointer.</p>
+    <table>
+      <tr><th>Gate</th><th>Resume payload</th><th>Router afterwards</th></tr>
+      <tr><td><code>check_photo_proof</code></td><td><code>{"photo_provided": bool, "photo_url": str|None}</code></td>
+          <td>Loop back (no proof, retries left) → proceed to <code>calculate_fee</code> (proof received or retries exhausted)</td></tr>
+      <tr><td><code>human_gate</code></td><td><code>{"decision": "approve"|"reject", "manager_note": str|None}</code></td>
+          <td><code>finalize_refund</code> on approve · <code>reject_by_manager</code> on reject</td></tr>
+    </table>
+    <p>Because every super-step is checkpointed, <strong>a kill -9 mid-interrupt loses nothing</strong> — restart the server
+    and <code>POST /approve</code> resumes the frozen run from the same gate.</p>
+  </div>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 980 190" width="980" role="img" aria-label="Interrupt and resume timeline">
+      <g font-size="12">
+        <line x1="40" y1="110" x2="940" y2="110" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar2)"/>
+        <g text-anchor="middle">
+          <circle cx="120" cy="110" r="7" fill="#2563eb"/>
+          <text x="120" y="135" fill="#334155" font-size="11">POST /returns</text>
+          <text x="120" y="90" fill="#5b6b7c" font-size="10.5">nodes run, each step</text>
+          <text x="120" y="103" fill="#5b6b7c" font-size="10.5">checkpointed</text>
+
+          <circle cx="400" cy="110" r="7" fill="#dc2626"/>
+          <text x="400" y="135" fill="#334155" font-size="11">interrupt() fires</text>
+          <text x="400" y="90" fill="#5b6b7c" font-size="10.5">state frozen in</text>
+          <text x="400" y="103" fill="#5b6b7c" font-size="10.5">checkpoints.sqlite</text>
+
+          <circle cx="670" cy="110" r="7" fill="#d97706"/>
+          <text x="670" y="135" fill="#334155" font-size="11">paused (server may restart)</text>
+          <text x="670" y="90" fill="#5b6b7c" font-size="10.5">GET /returns/{tid} reads</text>
+          <text x="670" y="103" fill="#5b6b7c" font-size="10.5">pause status + snapshot.next</text>
+
+          <circle cx="880" cy="110" r="7" fill="#16a34a"/>
+          <text x="880" y="135" fill="#334155" font-size="11">POST /approve</text>
+          <text x="880" y="90" fill="#5b6b7c" font-size="10.5">Command(resume)</text>
+          <text x="880" y="103" fill="#5b6b7c" font-size="10.5">→ runs to END</text>
+        </g>
+        <rect x="500" y="60" width="120" height="26" rx="6" fill="#fdf3e3" stroke="#d97706"/>
+        <text x="560" y="78" text-anchor="middle" fill="#92400e" font-size="11">SQLite holds state</text>
+      </g>
+    </svg>
+    <figcaption>Figure 4 — Lifecycle of a paused return: run → freeze → (anything can happen to the server) → resume.</figcaption>
+  </figure>
+
+  <h2>The LLM classifier</h2>
+  <div class="card">
+    <p><code>app/llm.py</code> builds a <code>langchain_ollama.ChatOllama</code> pointed at Ollama Cloud with the API key passed
+    as a Bearer header via <code>client_kwargs={"headers": {...}}</code>. Structured output uses the
+    <strong><code>format=&lt;json-schema&gt;</code></strong> mode with a single-enum-property schema, which makes
+    <code>gpt-oss:120b</code> emit the bare enum string. (<code>.with_structured_output()</code> was tested and
+    <strong>does not work</strong> with this model/endpoint — its parser rejects the bare string.)</p>
+    <ul>
+      <li><strong>Temperature 0</strong> for deterministic classification.</li>
+      <li><strong>Never raises:</strong> missing API key, HTTP errors, timeouts, and unparseable outputs all fall back to the
+      Phase-3 keyword stub (<code>broken / cracked / damaged / doa / …</code> → <code>damaged_defective</code>, else
+      <code>buyer_remorse</code>) and log a warning.</li>
+      <li>The <code>decision_log</code> records which classifier produced the result, keeping LLM-assisted steps auditable.</li>
+    </ul>
+  </div>
+
+  <h2>State schema &amp; business rules</h2>
+  <div class="card">
+    <p><code>app/schemas.py</code> defines <code>ReturnState</code> (the Pydantic model threaded through every node), the
+    <code>ItemCondition</code> / <code>ReturnStatus</code> enums, and all API contracts
+    (<code>ReturnRequest</code>, <code>PhotoResubmitRequest</code>, <code>ApprovalRequest</code>, <code>ReturnResponse</code>).
+    Fee/fraud/refund fields are only surfaced in responses once the run has passed <code>fraud_check</code> — earlier
+    0.0 defaults would be misleading.</p>
+    <table>
+      <tr><th>Rule</th><th>Implementation</th></tr>
+      <tr><td>Return window</td><td><code>is_within_return_window()</code> — order older than <code>RETURN_WINDOW_DAYS</code> (30) → <code>denied_policy</code></td></tr>
+      <tr><td>Shipping fee</td><td><code>calculate_shipping_fee()</code> — damaged $0.00 · remorse $5.99</td></tr>
+      <tr><td>Refund</td><td><code>item_value − shipping_fee</code>, rounded to cents</td></tr>
+      <tr><td>Velocity</td><td>≥ 3 returns by the same customer in trailing 30 days → <code>high_return_velocity</code> (+0.4)</td></tr>
+      <tr><td>No photo</td><td>damaged claim, retries exhausted, still no photo → <code>no_photo_proof</code> (+0.4)</td></tr>
+      <tr><td>High refund</td><td>refund &gt; $500 → <code>high_refund_amount</code> (+0.3)</td></tr>
+      <tr><td>Human gate</td><td>refund &gt; <code>HIGH_VALUE_THRESHOLD</code> (200) OR score ≥ <code>FRAUD_SCORE_THRESHOLD</code> (0.7) OR <code>no_photo_proof</code></td></tr>
+      <tr><td>Photo loop bound</td><td><code>MAX_PHOTO_RETRIES</code> (3) — then proceed flagged, never deadlock</td></tr>
+    </table>
+    <p>All thresholds are env-configurable via <code>app/config.py</code> (pydantic-settings).</p>
+  </div>
+
+  <h2>HTTP API reference</h2>
+  <div class="card">
+    <table>
+      <tr><th>Endpoint</th><th>Purpose</th><th>Errors</th></tr>
+      <tr><td><code>POST /returns</code></td><td>Start a workflow on a fresh UUID thread</td><td>422 invalid body</td></tr>
+      <tr><td><code>POST /returns/{tid}/photo</code></td><td>Resume the photo loop</td><td>404 unknown · 409 not paused / wrong gate</td></tr>
+      <tr><td><code>POST /returns/{tid}/approve</code></td><td>Resume the manager gate (approve)</td><td>404 · 409</td></tr>
+      <tr><td><code>POST /returns/{tid}/reject</code></td><td>Resume the manager gate (reject)</td><td>404 · 409</td></tr>
+      <tr><td><code>GET /returns/{tid}</code></td><td>Inspect checkpointed state + decision log</td><td>404</td></tr>
+      <tr><td><code>GET /returns?status=</code></td><td>List all threads, newest first, optional filter</td><td>—</td></tr>
+      <tr><td><code>GET /orders</code></td><td>Seeded mock orders (drives UI picker)</td><td>—</td></tr>
+    </table>
+    <p>Interactive OpenAPI docs at <code>/docs</code>. 409 distinguishes "run finished" from "paused at the other gate" via
+    <code>snapshot.next</code> — the node the graph would execute next.</p>
+<pre><code>curl -X POST http://127.0.0.1:8765/returns \
+  -H "Content-Type: application/json" \
+  -d '{"order_id": "ORD-1001", "item_id": "ITEM-01", "reason_text": "Headphones arrived cracked"}'</code></pre>
+  </div>
+
+  <h2>Project layout</h2>
+  <div class="card">
+<pre><code>return-agent/
+├── app/
+│   ├── main.py      # FastAPI routes, resume/409 logic, response shaping
+│   ├── schemas.py   # ReturnState, enums, API contracts (Pydantic v2)
+│   ├── graph.py     # StateGraph nodes, routers, interrupts, SqliteSaver
+│   ├── llm.py       # ChatOllama classifier + keyword fallback
+│   ├── services.py  # mock order DB, fees, fraud heuristics, gateway
+│   └── config.py    # env settings (thresholds, model, db path)
+├── streamlit_app.py # Returns Desk console (Customer desk / Manager approvals / Pipeline board)
+├── workflow_ui.py   # stage rail, workflow selector, sidebar Live workflow panel
+├── userguide.html   # this guide
+├── tests/           # 148 offline tests + 2 live-LLM integration tests
+├── requirements.txt
+└── pytest.ini       # integration marker deselected by default
+</code></pre>
+    <p class="muted">Runtime files such as <code>checkpoints.sqlite</code> and <code>.env</code> are created locally and are not committed. The Streamlit UI talks to the backend using <code>API_BASE</code> (default <code>http://127.0.0.1:8765</code>); the Backend API field is no longer shown in the sidebar.</p>
+  </div>
+
+  <h2>Testing &amp; operations</h2>
+  <div class="card">
+    <ul>
+      <li><strong>148 offline unit tests</strong> (<code>pytest -v</code> from <code>return-agent/</code>; 2 live-LLM integration tests are deselected by default) cover graph transitions,
+      interrupt semantics, 404/409 API behavior, fee/fraud math, and the LLM parser/fallback.</li>
+      <li><strong>Integration tests</strong> (<code>pytest -m integration</code>) hit real Ollama Cloud (~4s each) and verify
+      both damaged and remorse texts classify correctly live.</li>
+      <li>The production graph singleton (<code>get_default_graph()</code>) uses a long-lived <code>SqliteSaver</code>
+      opened with <code>check_same_thread=False</code> so FastAPI worker threads and pytest share it safely; a
+      <code>JsonPlusSerializer</code> allowlist locks deserialization to the app's enums.</li>
+      <li><code>list_thread_ids()</code> walks <code>checkpointer.list(None)</code> and dedupes — the saver returns
+      newest-checkpoint-first per thread, so first sighting = latest state.</li>
+      <li><strong>GOTCHA:</strong> on Windows, port 8000 is commonly occupied — smoke-test with
+      <code>--port 8765</code>, and restart <em>both</em> uvicorn and streamlit after code edits (stale backends serve
+      decision-log-less responses).</li>
+    </ul>
+  </div>
+
+  <h2>Lifecycle of every state change</h2>
+  <figure class="diagram">
+    <svg viewBox="0 0 900 260" width="900" role="img" aria-label="Status lifecycle map">
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="30"  y="110" width="105" height="40" rx="8" fill="#eef1f6" stroke="#94a3b8"/><text x="82"  y="134" fill="#334155">pending</text>
+        <rect x="210" y="30"  width="135" height="40" rx="8" fill="#fdf3e3" stroke="#d97706"/><text x="277" y="54" fill="#92400e">awaiting_photo</text>
+        <rect x="210" y="185" width="150" height="40" rx="8" fill="#fdeaea" stroke="#dc2626"/><text x="285" y="209" fill="#991b1b">awaiting_approval</text>
+        <rect x="445" y="30"  width="110" height="40" rx="8" fill="#ecfdf5" stroke="#16a34a"/><text x="500" y="54" fill="#14532d">completed</text>
+        <rect x="445" y="185" width="110" height="40" rx="8" fill="#fdeaea" stroke="#dc2626"/><text x="500" y="209" fill="#991b1b">rejected</text>
+        <rect x="700" y="110" width="125" height="40" rx="8" fill="#fdeaea" stroke="#dc2626"/><text x="762" y="134" fill="#991b1b">denied_policy</text>
+      </g>
+      <g stroke="#475569" stroke-width="1.8" fill="none">
+        <line x1="135" y1="118" x2="208" y2="54"  marker-end="url(#ar2)"/>
+        <line x1="135" y1="142" x2="208" y2="200" marker-end="url(#ar2)"/>
+        <line x1="345" y1="50"  x2="443" y2="50"  marker-end="url(#ar2)"/>
+        <line x1="360" y1="205" x2="443" y2="205" marker-end="url(#ar2)"/>
+        <line x1="135" y1="130" x2="698" y2="130" stroke="#dc2626" stroke-dasharray="5 4" marker-end="url(#ar3b)"/>
+      </g>
+      <g font-size="10" fill="#64748b" text-anchor="middle">
+        <text x="394" y="86">photo proof received / retries done</text>
+        <text x="401" y="238">approve · reject</text>
+        <text x="415" y="120" fill="#dc2626">order &gt; 30 days old (or unknown)</text>
+      </g>
+    </svg>
+    <figcaption>Figure 5 — Status lifecycle. Terminal states: <code>completed</code>, <code>rejected</code>, <code>denied_policy</code>.</figcaption>
+  </figure>
+
+  <div class="note ok">
+    📄 <strong>Quick start &amp; screenshots:</strong> see
+    <a href="https://github.com/git4rajmohan/AI_Projects/tree/main/langgraph-return-fraud-agent/README.md">langgraph-return-fraud-agent/README.md</a>
+    · 🧠 Part of the <a href="https://github.com/git4rajmohan/AI_Projects">AI_Projects</a> showcase
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  Automated Order Returns &amp; Fraud Prevention Agent · LangGraph + FastAPI + Streamlit · docs updated 2026-09-16
+</footer>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    document.getElementById('tab-btn-' + name).classList.add('active');
+    window.scrollTo({ top: 0 });
+  }
+</script>
+
+</body>
+</html>

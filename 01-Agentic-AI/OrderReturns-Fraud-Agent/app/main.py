@@ -101,6 +101,8 @@ def _response_from_state(thread_id: str, values: Mapping[str, Any]) -> ReturnRes
         "item_id": state.item_id,
         "reason_text": state.reason_text,
         "item_condition": state.item_condition.value,
+        "photo_provided": state.photo_provided,
+        "photo_url": state.photo_url,
         "decision_log": list(state.decision_log),
     }
     if state.status in _COMPUTED_STATUSES:
