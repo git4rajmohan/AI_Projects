@@ -262,7 +262,13 @@
       line-height: 1.6;
       margin: 0.6rem 0;
     }
-  </style>
+  
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; }
+  .shot { margin: 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1.5px solid #0b1324; border-radius: 12px; box-shadow: 0 6px 20px rgba(11,19,36,.12); background: #edf1f5; }
+  .shot figcaption { margin-top: 8px; font-size: .86rem; color: var(--muted, #5b6b7c); line-height: 1.5; }
+  .shot.wide { margin: 18px 0; }
+</style>
 </head>
 <body>
 
@@ -298,6 +304,21 @@
       It does this in seconds, 24/7, with a full <em>audit trail</em> of every decision — so you can see
       exactly <em>why</em> the AI reached its conclusion, not just the answer itself.
     </p>
+
+    <h2 class="section"><span class="num">+</span>The Ticket Triage UI — what you'll see</h2>
+    <p>The app now opens in a light, blueprint-grid <strong>Ticket Triage</strong> console: a navy control bar, a lime "Catch the risk" highlight, a live six-node pipeline trace across the top, and two cards below — <strong>Ticket intake</strong> on the left and the <strong>Verdict</strong> on the right. The LAST RUN strip under the cards tracks tokens, cost, PII status and prompt version.</p>
+    <ul>
+      <li><strong>Pipeline trace</strong> — click any node to open the slide-over inspector for PII redaction, injection verdict, classification, validation, fallback or cost.</li>
+      <li><strong>Ticket intake</strong> — six one-click samples (A–F), a monospace ticket box with character counter, channel selector, and <strong>Classify ticket</strong> (or Ctrl + Enter).</li>
+      <li><strong>Verdict</strong> — category, assigned team, priority, sentiment, PII shield, injection guard, confidence bar and reasoning, plus warning banners for human review or a blocked attack.</li>
+    </ul>
+    <figure class="shot wide"><img src="shots/00_overview.png" alt="Ticket Triage overview with pipeline trace, ticket intake and empty verdict panel"><figcaption>The Ticket Triage overview — pipeline trace on top, intake and verdict panels below.</figcaption></figure>
+    <div class="shot-grid">
+      <figure class="shot"><img src="shots/01_green_path.png" alt="Green path: delayed delivery ticket classified with PII redacted"><figcaption>Green path — PII is redacted first, then the LLM classifies and routes the ticket; every node shows its duration.</figcaption></figure>
+      <figure class="shot"><img src="shots/02_injection_blocked.png" alt="Red path: prompt-injection attempt blocked and classify/validate skipped"><figcaption>Red path — the injection guard blocks the attack, classify and validate stay skipped, and a safe fallback result is shown.</figcaption></figure>
+      <figure class="shot"><img src="shots/03_node_drawer.png" alt="Node detail drawer showing detected PII chips and redacted text"><figcaption>Node inspector — click PII Redact to see detected PII chips and the exact redacted text that reached the LLM.</figcaption></figure>
+      <figure class="shot"><img src="shots/05_injection_drawer.png" alt="Injection check detail drawer showing blocked verdict and detected pattern"><figcaption>Injection Check inspector — blocked verdict and detected pattern for a hijack attempt.</figcaption></figure>
+    </div>
 
     <h2 class="section"><span class="num">2</span>How it works (in plain language)</h2>
     <p>Every ticket passes through a pipeline of 6 safety and intelligence stations, in order:</p>
@@ -348,7 +369,7 @@
       <tr><th>Color</th><th>Meaning</th></tr>
       <tr><td><span class="dot dot-green"></span>Green</td><td>Station finished successfully</td></tr>
       <tr><td><span class="dot dot-red"></span>Red</td><td>Station failed — e.g. an injection attack was caught</td></tr>
-      <tr><td><span class="dot dot-yellow"></span>Yellow (pulsing)</td><td>Station currently being replayed</td></tr>
+      <tr><td><span class="dot dot-yellow"></span>Lime highlight (pulsing)</td><td>Station currently being replayed</td></tr>
       <tr><td><span class="dot dot-grey"></span>Grey</td><td>Station did not run for this ticket (e.g. Fallback skipped)</td></tr>
     </table>
     <p>Each box also shows its <strong>duration</strong> (e.g. "2670 ms") — so you can instantly see which
@@ -360,26 +381,26 @@
       <div class="fcard">
         <div class="icon">📝</div>
         <div class="name">Classify any ticket</div>
-        <p style="font-size:0.8rem">Type or paste a customer complaint, pick Web Form or Email, press <b>Classify Ticket</b>. Results appear as cards: category, team, priority, sentiment, confidence bar and the AI's reasoning.</p>
-        <div class="how"><b>Try it:</b> click any sample button on the left, then <b>Classify Ticket</b>.</div>
+        <p style="font-size:0.8rem">Type or paste a customer complaint, pick Web Form or Email, press <b>Classify ticket</b>. Results appear as cards: category, team, priority, sentiment, confidence bar and the AI's reasoning.</p>
+        <div class="how"><b>Try it:</b> click any sample button on the left, then <b>Classify ticket</b>.</div>
       </div>
       <div class="fcard">
         <div class="icon">🧪</div>
         <div class="name">6 ready-made samples</div>
         <p style="font-size:0.8rem">One-click test tickets covering every important behaviour — no typing needed.</p>
         <div class="how"><b>Try each:</b><br>
-          📦 <b>Delayed Delivery</b> — angry customer + email &amp; card PII<br>
-          💳 <b>Double Charged</b> — email channel, payment issue<br>
-          🔐 <b>Login Broken</b> — account/tech issue<br>
-          🚨 <b>Injection Attack</b> — security attack → red path<br>
-          📞 <b>All PII Types</b> — phone + card + email at once<br>
-          🤔 <b>Vague Complaint</b> — ambiguous → human review flag</div>
+          A · <b>Delayed delivery</b> — angry customer + email &amp; card PII<br>
+          B · <b>Double charged</b> — email channel, payment issue<br>
+          C · <b>Login broken</b> — account/tech issue<br>
+          D · <b>Injection attack</b> — security attack → red path<br>
+          E · <b>All PII types</b> — phone + card + email at once<br>
+          F · <b>Vague complaint</b> — ambiguous → human review flag</div>
       </div>
       <div class="fcard">
         <div class="icon">📊</div>
         <div class="name">Workflow visualization</div>
         <p style="font-size:0.8rem">The pipeline map at the top colors each station green/red/grey as the ticket flows through, with per-station timing.</p>
-        <div class="how"><b>Try it:</b> classify the <b>🚨 Injection Attack</b> sample — watch Injection Check turn <span class="dot dot-red"></span>red while Classify &amp; Validate stay <span class="dot dot-grey"></span>grey ("skipped"). Then try 📦 for the all-<span class="dot dot-green"></span>green run.</div>
+        <div class="how"><b>Try it:</b> classify the <b>D · Injection attack</b> sample — watch Injection Check turn <span class="dot dot-red"></span>red while Classify &amp; Validate stay <span class="dot dot-grey"></span>grey ("skipped"). Then try 📦 for the all-<span class="dot dot-green"></span>green run.</div>
       </div>
       <div class="fcard">
         <div class="icon">🔍</div>
@@ -391,25 +412,25 @@
         <div class="icon">⚠️</div>
         <div class="name">Human-review flagging</div>
         <p style="font-size:0.8rem">When the AI is unsure, the result is stamped <b>"Flagged for human review"</b> so nobody blindly trusts a shaky answer.</p>
-        <div class="how"><b>Try it:</b> run the <b>🤔 Vague Complaint</b> sample — the flag appears on the result card.</div>
+        <div class="how"><b>Try it:</b> run the <b>F · Vague complaint</b> sample — the flag appears on the result card.</div>
       </div>
       <div class="fcard">
         <div class="icon">🛑</div>
         <div class="name">Attack blocking</div>
         <p style="font-size:0.8rem">Malicious text designed to hijack the AI is detected and blocked. The ticket still gets a safe, conservative result — and the UI shows 🚫 <b>Injection attempt blocked</b>.</p>
-        <div class="how"><b>Try it:</b> run the <b>🚨 Injection Attack</b> sample and look for the red banner under the result.</div>
+        <div class="how"><b>Try it:</b> run the <b>D · Injection attack</b> sample and look for the red banner under the result.</div>
       </div>
       <div class="fcard">
         <div class="icon">🕵️</div>
         <div class="name">Privacy protection (PII redaction)</div>
-        <p style="font-size:0.8rem">Emails, phone numbers and card numbers are replaced before the AI reads the ticket. The <b>PII</b> indicator in the bottom strip shows <b>PII DETECTED</b> (red) or <b>Clean</b> (green).</p>
-        <div class="how"><b>Try it:</b> run the <b>📞 All PII Types</b> sample, then click <b>🛡️ PII Redact</b> — the drawer shows the original text with <code>[PHONE REDACTED]</code>, <code>[CREDIT CARD REDACTED]</code>, <code>[EMAIL REDACTED]</code> in place.</div>
+        <p style="font-size:0.8rem">Emails, phone numbers and card numbers are replaced before the AI reads the ticket. The <b>PII</b> indicator in the LAST RUN strip shows <b>PII DETECTED</b> (red) or <b>Clean</b> (green).</p>
+        <div class="how"><b>Try it:</b> run the <b>E · All PII types</b> sample, then click <b>🛡️ PII Redact</b> — the drawer shows the original text with <code>[PHONE REDACTED]</code>, <code>[CREDIT CARD REDACTED]</code>, <code>[EMAIL REDACTED]</code> in place.</div>
       </div>
       <div class="fcard">
         <div class="icon">💰</div>
         <div class="name">Cost &amp; usage tracking</div>
-        <p style="font-size:0.8rem">The bottom strip shows tokens consumed and estimated cost for the last run; click <b>💰 Cost Log</b> in the map for the breakdown (model, input/output tokens, total).</p>
-        <div class="how"><b>Try it:</b> classify anything, then read the <b>Tokens</b> and <b>Cost</b> cells in the bottom strip, or click <b>💰 Cost Log</b> for details.</div>
+        <p style="font-size:0.8rem">The LAST RUN strip shows tokens consumed and estimated cost for the last run; click <b>💰 Cost Log</b> in the map for the breakdown (model, input/output tokens, total).</p>
+        <div class="how"><b>Try it:</b> classify anything, then read the <b>Tokens</b> and <b>Cost</b> cells in the LAST RUN strip, or click <b>💰 Cost Log</b> for details.</div>
       </div>
     </div>
 
@@ -431,8 +452,8 @@
     </table>
 
     <div class="callout">
-      <strong>Tip:</strong> The most impressive demo path is: 📦 <b>Delayed Delivery</b> (all green + PII
-      drawer) → 🚨 <b>Injection Attack</b> (red path + skipped stations) → 🤔 <b>Vague Complaint</b>
+      <strong>Tip:</strong> The most impressive demo path is: A · <b>Delayed delivery</b> (all green + PII
+      drawer) → D · <b>Injection attack</b> (red path + skipped stations) → F · <b>Vague complaint</b>
       (human-review flag). Three clicks, three different pipeline behaviours.
     </div>
 
@@ -447,7 +468,7 @@
       <div class="slayer">
         <span class="tag">Frontend</span>
         <div>
-          <div class="desc">Single-file vanilla HTML/CSS/JS — zero build step, zero frameworks. Dark theme, hand-rolled SVG edge rendering, CSS-only state animations.</div>
+          <div class="desc">Single-file vanilla HTML/CSS/JS — zero build step, zero frameworks. Light blueprint-grid theme with a navy control bar, Space Grotesk + IBM Plex Mono typography, hand-rolled SVG edge rendering and CSS state animations.</div>
           <div class="mods"><span class="mod">demo_ui/index.html</span><span class="mod">userguide.html</span></div>
         </div>
       </div>
@@ -561,7 +582,7 @@ injection_blocked · injection_pattern</code>
       <li><strong>Nodes that never execute</strong> (fallback on clean runs) are synthesized as
         <code>skipped</code> with <code>output: null</code> so the UI can render them grey.</li>
       <li><strong>UI replay:</strong> the client walks <code>trace[]</code> sequentially (~300 ms/step),
-        marking each node yellow → its final color, driven by a cancellation token so a new run
+        highlighting each node → its final color, driven by a cancellation token so a new run
         supersedes an in-flight replay.</li>
     </ul>
 

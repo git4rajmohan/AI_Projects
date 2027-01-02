@@ -6,6 +6,8 @@ Languages: **English** | [日本語](README.ja.md)
 
 **Production-grade AI ticket triage with a live pipeline visualizer — safety rails (PII redaction, prompt-injection guard, validation, fallback) wrapped around an LLM classifier, with every node's output inspectable in the UI.**
 
+The app ships a custom **Ticket Triage** UI (`demo_ui/index.html`): a light blueprint-grid console with a navy control bar, lime risk highlight, six-node pipeline trace, ticket intake and verdict panels, and a slide-over node inspector. It is a distinct, safety-desk look from the other portfolio demos.
+
 
 ## Demo Video
 
@@ -54,6 +56,9 @@ and clicking any node opens a detail drawer showing exactly what that stage saw 
 
 ## 🖼️ Screenshots
 
+### Ticket Triage UI — overview
+![Ticket Triage overview](docs/images/00_overview.png)
+
 ### Green path — clean classification with PII redaction
 ![Green path](docs/images/01_green_path.png)
 
@@ -62,6 +67,9 @@ and clicking any node opens a detail drawer showing exactly what that stage saw 
 
 ### Node inspector — PII redact drawer
 ![Node drawer](docs/images/03_node_drawer.png)
+
+### Injection Check inspector — blocked verdict and detected pattern
+![Injection Check drawer](docs/images/05_injection_drawer.png)
 
 ### Built-in two-tier user guide
 ![User guide](docs/images/04_userguide.png)
@@ -188,6 +196,8 @@ AI-Safe-Support-Ticket-Classifier/
 ├── graph.py                     # LangGraph pipeline + run_pipeline_traced() trace capture
 ├── schema.py                    # Pydantic enums + TicketClassification + TicketState
 ├── requirements.txt
+├── Dockerfile                   # python:3.12-slim image, runs `python main.py` on :8000
+├── .dockerignore                # excludes .env, caches, docs/media
 ├── .env.example                 # credential template (real .env is git-ignored)
 ├── production_modules/
 │   ├── pii_redaction.py         # regex PII scrubber
@@ -199,8 +209,9 @@ AI-Safe-Support-Ticket-Classifier/
 │   ├── prompt_versioning.py     # versioned prompt registry
 │   └── non_determinism.py       # temperature/seed experimentation demo
 ├── demo_ui/
-│   ├── index.html               # single-file UI: workflow strip, drawer, replay animation
-│   └── userguide.html           # two-tab docs (non-tech / tech)
+│   ├── index.html               # Ticket Triage UI: pipeline trace, intake/verdict panels, drawer, replay
+│   ├── userguide.html           # two-tab docs (non-tech / tech) with UI screenshots
+│   └── shots/                   # screenshots embedded in the in-app user guide
 ├── tests/
 │   └── test_classifier.py       # 8 offline tests (mocked LLM)
 └── docs/
@@ -224,7 +235,7 @@ AI-Safe-Support-Ticket-Classifier/
 | LLM | **Ollama Cloud** — `gpt-oss:120b` | OpenAI-compatible endpoint via `langchain-openai` |
 | Validation | **Pydantic v2** | Enum-constrained schema + custom business rules |
 | Retries | **tenacity** | Exponential backoff on rate-limit/validation errors |
-| Frontend | Vanilla HTML/CSS/JS | Zero build step; hand-rolled SVG edges; single-file deploy |
+| Frontend | Vanilla HTML/CSS/JS | Ticket Triage UI — light blueprint-grid theme, Space Grotesk + IBM Plex Mono, hand-rolled SVG edges, zero build step |
 | Tests | **pytest** (8/8) | Fully offline via LLM mocking |
 
 ## 📄 License

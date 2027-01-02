@@ -3,521 +3,394 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Support Ticket Classifier</title>
+  <title>Ticket Triage — Safe Support Ticket Classifier</title>
+  <meta name="theme-color" content="#0b1324" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1324'/%3E%3Cpath d='M16 5l9 3.5v7c0 5.3-3.8 9-9 10.5-5.2-1.5-9-5.2-9-10.5v-7z' fill='none' stroke='%23c9f83f' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M11.5 15.8l3 3 6-6' fill='none' stroke='%23c9f83f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #edf1f5;
+      --paper: #ffffff;
+      --ink: #0b1324;
+      --ink-2: #1a2740;
+      --soft: #5b6676;
+      --muted: #8792a3;
+      --line: #d2dae4;
+      --line-2: #e6ebf1;
+      --blue: #2447ff;
+      --blue-dark: #1733cc;
+      --lime: #c9f83f;
+      --lime-ink: #203000;
+      --orange: #ff5c35;
+      --red: #d7263d;
+      --red-soft: #fff0f2;
+      --green: #0b8a61;
+      --green-soft: #e6f8f0;
+      --amber: #b45309;
+      --amber-soft: #fff6e3;
+      --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+      --radius: 16px;
+      --grid: rgba(11, 19, 36, .05);
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; }
     body {
-      background: #0f1117;
-      color: #e2e8f0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: var(--display);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
+    button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-    header {
-      background: #1a1d27;
-      border-bottom: 1px solid #2d3148;
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    header h1 { font-size: 1.25rem; font-weight: 700; color: #a78bfa; }
-    header span { font-size: 0.8rem; color: #64748b; }
+    /* ---------- Topbar ---------- */
+    .topbar { background: var(--ink); color: #f3f6fb; border-top: 4px solid var(--lime); }
+    .topbar-in { max-width: 1400px; margin: 0 auto; padding: 12px 28px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 9px; background: var(--lime); color: var(--ink); display: grid; place-items: center; flex: none; }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-txt { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-txt b { font-size: 16px; font-weight: 700; letter-spacing: .04em; }
+    .brand-txt span { font-family: var(--mono); font-size: 10.5px; color: #9ba8bd; letter-spacing: .04em; }
+    .top-links { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+    .top-links a { font-family: var(--mono); font-size: 11.5px; text-decoration: none; color: #d9e2f0; border: 1px solid #33425d; border-radius: 8px; padding: 7px 12px; transition: background .15s, border-color .15s, color .15s; }
+    .top-links a:hover { border-color: var(--lime); color: var(--lime); }
+    .top-links a.home { background: rgba(255,255,255,.06); }
 
-    .main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      padding: 1.5rem 2rem;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    /* ---------- Hero ---------- */
+    .hero { max-width: 1400px; margin: 0 auto; padding: 22px 28px 12px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 26px; align-items: end; }
+    .eyebrow { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); display: flex; align-items: center; gap: 8px; }
+    .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--blue); display: inline-block; }
+    .hero h1 { font-size: clamp(32px, 3.7vw, 46px); line-height: 1.04; letter-spacing: -.03em; font-weight: 700; margin: 8px 0 8px; color: var(--ink); max-width: 22ch; }
+    .hero h1 .hl { background: var(--lime); padding: 0 5px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .hero p.lede { color: var(--soft); font-size: 15.5px; max-width: 58ch; line-height: 1.55; }
+    .rail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rail-item { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .rail-item b { font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink); }
+    .rail-item span { font-size: 11.5px; color: var(--soft); line-height: 1.35; }
+    .rail-item .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: 1px; }
 
-    @media (max-width: 768px) {
-      .main { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: #1a1d27;
-      border: 1px solid #2d3148;
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .panel-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #7c85a6;
-    }
-
-    /* Sample buttons */
-    .samples { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .sample-btn {
-      background: #252a3d;
-      border: 1px solid #3b4268;
-      color: #94a3b8;
-      font-size: 0.75rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .sample-btn:hover { background: #2d3450; border-color: #6366f1; color: #c7d2fe; }
-
-    textarea {
-      width: 100%;
-      flex: 1;
-      min-height: 180px;
-      background: #0f1117;
-      border: 1px solid #2d3148;
-      border-radius: 8px;
-      color: #e2e8f0;
-      font-size: 0.92rem;
-      line-height: 1.6;
-      padding: 0.75rem 1rem;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    textarea:focus { border-color: #6366f1; }
-    textarea::placeholder { color: #4b5563; }
-
-    .controls { display: flex; gap: 0.75rem; align-items: center; }
-
-    select {
-      background: #252a3d;
-      border: 1px solid #3b4268;
-      color: #94a3b8;
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    .classify-btn {
-      flex: 1;
-      background: #6366f1;
-      border: none;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 0.6rem 1.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .classify-btn:hover { background: #4f46e5; }
-    .classify-btn:active { transform: scale(0.98); }
-    .classify-btn:disabled { background: #374151; cursor: not-allowed; color: #6b7280; }
-
-    /* Result cards */
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .card {
-      background: #0f1117;
-      border: 1px solid #2d3148;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-    }
-    .card-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #4b5563;
-      margin-bottom: 0.3rem;
-    }
-    .card-value {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    .card-wide { grid-column: 1 / -1; }
-
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .priority-low    { background: #14532d33; color: #4ade80; border: 1px solid #166534; }
-    .priority-medium { background: #78350f33; color: #fbbf24; border: 1px solid #92400e; }
-    .priority-high   { background: #7c3aed33; color: #c4b5fd; border: 1px solid #6d28d9; }
-    .priority-critical { background: #7f1d1d33; color: #f87171; border: 1px solid #991b1b; }
-
-    .sentiment-positive { background: #14532d33; color: #4ade80; border: 1px solid #166534; }
-    .sentiment-neutral  { background: #1e3a5f33; color: #60a5fa; border: 1px solid #1d4ed8; }
-    .sentiment-negative { background: #78350f33; color: #fbbf24; border: 1px solid #92400e; }
-    .sentiment-angry    { background: #7f1d1d33; color: #f87171; border: 1px solid #991b1b; }
-
-    .confidence-bar-wrap {
-      background: #252a3d;
-      border-radius: 999px;
-      height: 8px;
-      overflow: hidden;
-      margin-top: 0.4rem;
-    }
-    .confidence-bar {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(to right, #6366f1, #a78bfa);
-      transition: width 0.4s ease;
-    }
-
-    /* Status strip */
-    .status-strip {
-      background: #1a1d27;
-      border-top: 1px solid #2d3148;
-      padding: 0.6rem 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      font-size: 0.78rem;
-      color: #4b5563;
-      flex-wrap: wrap;
-    }
-    .status-item { display: flex; align-items: center; gap: 0.35rem; }
-    .status-item span.label { color: #4b5563; }
-    .status-item span.value { color: #94a3b8; font-weight: 600; }
-    .pii-badge { color: #f87171; font-weight: 700; }
-    .pii-clean { color: #4ade80; font-weight: 700; }
-
-    /* Spinner */
-    .spinner {
-      display: inline-block;
-      width: 16px; height: 16px;
-      border: 2px solid #6366f155;
-      border-top-color: #6366f1;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      margin-right: 0.4rem;
-      vertical-align: middle;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .error-msg {
-      background: #7f1d1d22;
-      border: 1px solid #991b1b;
-      color: #f87171;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      font-size: 0.85rem;
-    }
-
-    .empty-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      color: #374151;
-      gap: 0.5rem;
-      text-align: center;
-      padding: 2rem;
-    }
-    .empty-state svg { opacity: 0.3; }
-    .empty-state p { font-size: 0.85rem; }
-
-    .human-review-flag {
-      background: #78350f33;
-      border: 1px solid #92400e;
-      color: #fbbf24;
-      border-radius: 6px;
-      padding: 0.4rem 0.75rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      grid-column: 1 / -1;
-    }
-
-    /* ===================== Workflow strip ===================== */
-    .workflow-wrap {
-      background: #141722;
-      border-bottom: 1px solid #2d3148;
-      padding: 0.7rem 2rem 0.6rem;
-      overflow-x: auto;
-    }
-    .wf-legend {
-      max-width: 1400px;
-      margin: 0 auto 0.45rem;
-      display: flex;
-      gap: 1rem;
-      justify-content: flex-end;
-      font-size: 0.65rem;
-      color: #64748b;
-      flex-wrap: wrap;
-    }
-    .lg { display: inline-flex; align-items: center; gap: 0.3rem; }
-    .lg::before { content: ""; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .lg-success::before { background: #4ade80; }
-    .lg-failed::before { background: #f87171; }
-    .lg-current::before { background: #fbbf24; }
-    .lg-pending::before { background: #374151; }
-
-    .workflow-strip {
-      position: relative;
-      max-width: 1400px;
-      margin: 0 auto;
-      min-width: 940px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding-bottom: 64px;
-    }
-    .wf-terminal {
-      flex: 0 0 auto;
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #4b5563;
-      background: #1a1d27;
-      border: 1px solid #2d3148;
-      border-radius: 999px;
-      padding: 0.3rem 0.75rem;
-    }
-    .wf-node {
-      position: relative;
-      z-index: 2;
-      flex: 1 1 0;
-      min-width: 118px;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #1a1d27;
-      border: 1.5px solid #3b4268;
-      border-radius: 10px;
-      padding: 0.5rem 0.65rem;
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s, background 0.2s;
-    }
-    .wf-node:hover { border-color: #6366f1; transform: translateY(-1px); }
+    /* ---------- Workflow trace ---------- */
+    .workflow-wrap { max-width: 1400px; margin: 0 auto; padding: 4px 28px 0; }
+    .workflow-card { background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 12px 16px 4px; box-shadow: 6px 6px 0 rgba(11, 19, 36, .08); }
+    .wf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .mono-label { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+    .wf-legend { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 10px; color: var(--soft); }
+    .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .lg::before { content: ""; width: 8px; height: 8px; border-radius: 2px; display: inline-block; border: 1px solid transparent; }
+    .lg-success::before { background: var(--green-soft); border-color: var(--green); }
+    .lg-failed::before { background: var(--red-soft); border-color: var(--red); }
+    .lg-current::before { background: var(--lime); border-color: var(--ink); }
+    .lg-pending::before { background: #f4f6f9; border-color: var(--muted); }
+    .workflow-strip { position: relative; min-width: 940px; display: flex; align-items: center; gap: 7px; padding: 6px 0 64px; }
+    .workflow-card .workflow-strip { overflow: visible; }
+    .workflow-card { overflow-x: auto; }
+    .wf-terminal { flex: 0 0 auto; font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--ink); background: var(--lime); border: 1.5px solid var(--ink); border-radius: 7px; padding: 5px 9px; }
+    .wf-terminal.end { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .wf-node { position: relative; z-index: 2; flex: 1 1 0; min-width: 120px; display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #b9c4d3; border-radius: 10px; padding: 8px 9px; cursor: pointer; user-select: none; transition: border-color .18s, background .18s, box-shadow .18s, transform .1s; }
+    .wf-node:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .wf-icon { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 7px; background: #fff; border: 1px solid var(--line); color: var(--soft); }
+    .wf-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .wf-meta { display: flex; flex-direction: column; min-width: 0; }
-    .wf-icon { font-size: 1.05rem; line-height: 1; filter: grayscale(0.6) opacity(0.75); }
-    .wf-label { font-size: 0.76rem; font-weight: 600; color: #94a3b8; white-space: nowrap; }
-    .wf-sub { font-size: 0.62rem; color: #4b5563; margin-top: 1px; white-space: nowrap; }
-
-    .wf-node.pending { border-color: #3b4268; }
-    .wf-node.current {
-      border-color: #fbbf24;
-      background: #2a2410;
-      animation: wfPulse 1s ease-in-out infinite;
-    }
-    .wf-node.success { border-color: #166534; background: #12291a; }
-    .wf-node.success .wf-label, .wf-node.success .wf-icon { color: #4ade80; filter: none; }
-    .wf-node.failed { border-color: #991b1b; background: #2a1113; }
-    .wf-node.failed .wf-label, .wf-node.failed .wf-icon { color: #f87171; filter: none; }
-    .wf-node.skipped { border-style: dashed; opacity: 0.55; }
-    .wf-node.skipped .wf-sub { color: #6b7280; font-style: italic; }
-    @keyframes wfPulse {
-      0%, 100% { box-shadow: 0 0 0 3px #fbbf2422; }
-      50% { box-shadow: 0 0 0 7px #fbbf2444; }
-    }
-
+    .wf-label { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .wf-sub { font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+    .wf-node.pending { border-color: #c6d0dc; }
+    .wf-node.current { border-color: var(--ink); background: var(--lime); box-shadow: 0 0 0 3px rgba(201,248,63,.45); animation: wfPulse 1s ease-in-out infinite; }
+    .wf-node.current .wf-label, .wf-node.current .wf-sub { color: var(--lime-ink); }
+    .wf-node.current .wf-icon { border-color: var(--ink); color: var(--lime-ink); }
+    .wf-node.success { border-color: var(--green); background: var(--green-soft); }
+    .wf-node.success .wf-label { color: #08553c; }
+    .wf-node.success .wf-icon { border-color: #a9dfc8; color: var(--green); background: #fff; }
+    .wf-node.success .wf-sub { color: #0a6a4a; }
+    .wf-node.failed { border-color: var(--red); background: var(--red-soft); }
+    .wf-node.failed .wf-label { color: #96182a; }
+    .wf-node.failed .wf-icon { border-color: #f1b5bd; color: var(--red); background: #fff; }
+    .wf-node.failed .wf-sub { color: #a51f31; }
+    .wf-node.skipped { border-style: dashed; opacity: .62; background: #f8fafc; }
+    .wf-node.skipped .wf-sub { font-style: italic; }
+    @keyframes wfPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(201,248,63,.45); } 50% { box-shadow: 0 0 0 6px rgba(201,248,63,.15); } }
     .wf-branch { position: absolute; }
     .wf-edges { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
-    .wf-edges > path { stroke: #3b4268; stroke-width: 1.5; fill: none; marker-end: url(#wfArrow); }
+    .wf-edges > path { stroke: #9ba7b8; stroke-width: 1.5; fill: none; marker-end: url(#wfArrow); }
 
-    /* ===================== Node detail drawer ===================== */
-    .drawer-overlay {
-      position: fixed; inset: 0; background: #00000088;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40;
-    }
+    /* ---------- Main grid ---------- */
+    .main { max-width: 1400px; margin: 16px auto 0; padding: 0 28px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 18px; align-items: start; }
+    .panel { background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 13px; box-shadow: 6px 6px 0 rgba(11, 19, 36, .08); min-width: 0; }
+    .panel-head { display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 11px; }
+    .panel-idx { font-family: var(--mono); font-size: 11px; font-weight: 600; background: var(--ink); color: var(--lime); border-radius: 6px; padding: 4px 7px; line-height: 1; flex: none; margin-top: 2px; }
+    .panel-title { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+    .panel-desc { font-size: 12.5px; color: var(--soft); margin-top: 2px; line-height: 1.4; }
+    .panel-tag { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; white-space: nowrap; background: #f8fafc; }
+    .panel-tag.ready { background: var(--green-soft); color: var(--green); border-color: #a9dfc8; }
+    .panel-tag.error { background: var(--red-soft); color: var(--red); border-color: #f1b5bd; }
+
+    /* Samples */
+    .samples { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sample-btn { background: #f8fafc; border: 1px solid #c7d1de; color: #334155; font-family: var(--mono); font-size: 10.5px; font-weight: 500; padding: 6px 9px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; transition: background .14s, border-color .14s, color .14s; }
+    .sample-btn .s-idx { color: var(--blue); font-weight: 600; }
+    .sample-btn:hover { background: #eef2ff; border-color: var(--blue); color: var(--blue-dark); }
+    .sample-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .sample-btn.active .s-idx { color: var(--lime); }
+
+    .ticket-input-wrap { position: relative; }
+    textarea { width: 100%; min-height: 190px; background: #f8fafc; border: 1.5px solid #c7d1de; border-radius: 10px; color: var(--ink); font-family: var(--mono); font-size: 12.5px; line-height: 1.65; padding: 11px 13px; resize: vertical; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+    textarea::placeholder { color: #909cae; }
+    textarea:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(36,71,255,.12); }
+    .input-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: -7px; }
+    .controls { display: flex; gap: 8px; align-items: stretch; }
+    select { background: #fff; border: 1.5px solid #c7d1de; color: var(--ink); padding: 0 10px; border-radius: 10px; font-family: var(--mono); font-size: 11.5px; outline: none; min-width: 112px; }
+    select:focus { border-color: var(--blue); }
+    .classify-btn { flex: 1; background: var(--blue); border: 1.5px solid var(--ink); color: #fff; font-size: 14px; font-weight: 700; padding: 11px 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s; }
+    .classify-btn:hover { background: var(--blue-dark); }
+    .classify-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .classify-btn:disabled { background: #9aa8bd; border-color: #9aa8bd; box-shadow: none; cursor: not-allowed; color: #fff; }
+    .classify-btn .arrow { font-family: var(--mono); }
+
+    /* Results */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 300px; color: var(--soft); gap: 10px; text-align: center; padding: 24px 16px; background: #f8fafc; border: 1px dashed #c7d1de; border-radius: 12px; }
+    .empty-state .scan-ico { width: 66px; height: 66px; border-radius: 16px; background: var(--ink); color: var(--lime); display: grid; place-items: center; }
+    .empty-state .scan-ico svg { width: 32px; height: 32px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .empty-state h3 { font-size: 15px; color: var(--ink); font-weight: 700; }
+    .empty-state p { font-size: 12.5px; max-width: 38ch; line-height: 1.5; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .card { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-width: 0; }
+    .card-label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .card-value { font-size: 15px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .card-wide { grid-column: 1 / -1; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border: 1px solid transparent; }
+    .priority-low { background: var(--green-soft); color: var(--green); border-color: #a9dfc8; }
+    .priority-medium { background: var(--amber-soft); color: var(--amber); border-color: #ecd09d; }
+    .priority-high { background: #eef2ff; color: var(--blue-dark); border-color: #c3cdfb; }
+    .priority-critical { background: var(--red-soft); color: var(--red); border-color: #f1b5bd; }
+    .sentiment-positive { background: var(--green-soft); color: var(--green); border-color: #a9dfc8; }
+    .sentiment-neutral { background: #eef2f7; color: #475569; border-color: #cfd8e3; }
+    .sentiment-negative { background: var(--amber-soft); color: var(--amber); border-color: #ecd09d; }
+    .sentiment-angry { background: var(--red-soft); color: var(--red); border-color: #f1b5bd; }
+    .badge.safe { background: var(--green-soft); color: var(--green); border-color: #a9dfc8; }
+    .badge.alert { background: var(--red-soft); color: var(--red); border-color: #f1b5bd; }
+    .confidence-bar-wrap { background: #e3e9f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 7px; }
+    .confidence-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--blue), #7a92ff 65%, var(--lime)); transition: width .45s ease; }
+    .reasoning-text { font-weight: 500 !important; font-size: 12.8px !important; line-height: 1.55 !important; color: #334155 !important; }
+    .human-review-flag { grid-column: 1 / -1; background: var(--amber-soft); border: 1.5px solid #e5bd7d; color: #7c4406; border-radius: 9px; padding: 9px 11px; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+    .human-review-flag.blocked { background: var(--red-soft); border-color: #e9a3ad; color: #96182a; }
+    .error-msg { background: var(--red-soft); border: 1.5px solid #e9a3ad; color: #96182a; border-radius: 10px; padding: 11px 13px; font-family: var(--mono); font-size: 12px; line-height: 1.5; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: -2px; margin-right: 7px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Status strip */
+    .status-strip { max-width: 1400px; margin: 16px auto 0; padding: 10px 28px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; background: var(--ink); color: #d9e2f0; border-radius: 12px; font-family: var(--mono); font-size: 10.5px; }
+    .status-lead { color: var(--lime); font-weight: 600; letter-spacing: .12em; }
+    .status-item { display: flex; align-items: center; gap: 6px; }
+    .status-item .label { color: #8fa0b8; text-transform: uppercase; letter-spacing: .08em; font-size: 9.5px; }
+    .status-item .value { color: #f3f6fb; font-weight: 500; }
+    .pii-badge { color: #ff8194; font-weight: 600; }
+    .pii-clean { color: #6fe3b3; font-weight: 600; }
+    .page-foot { max-width: 1400px; margin: 0 auto; padding: 14px 28px 30px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .page-foot a { color: var(--soft); }
+
+    /* ---------- Node drawer ---------- */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(11,19,36,.5); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
     .drawer-overlay.open { opacity: 1; pointer-events: auto; }
-    .drawer {
-      position: fixed; top: 0; right: -470px; width: 450px; max-width: 94vw; height: 100vh;
-      background: #141722; border-left: 1px solid #2d3148;
-      z-index: 50; display: flex; flex-direction: column;
-      transition: right 0.25s ease; box-shadow: -10px 0 28px #00000066;
-    }
+    .drawer { position: fixed; top: 0; right: -480px; width: 460px; max-width: 94vw; height: 100vh; background: var(--paper); border-left: 1.5px solid var(--ink); z-index: 50; display: flex; flex-direction: column; transition: right .24s ease; box-shadow: -14px 0 36px rgba(11,19,36,.18); }
     .drawer.open { right: 0; }
-    .drawer-head {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 1rem 1.25rem; border-bottom: 1px solid #2d3148;
-    }
-    .drawer-title { font-size: 1rem; font-weight: 700; color: #e2e8f0; }
-    .drawer-sub { font-size: 0.75rem; color: #64748b; margin-top: 0.3rem; display: flex; align-items: center; }
-    .drawer-sub-dot { color: #4b5563; margin: 0 0.4rem; }
-    .drawer-close {
-      background: none; border: 1px solid #2d3148; color: #94a3b8;
-      border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 0.85rem;
-      flex: 0 0 auto;
-    }
-    .drawer-close:hover { border-color: #6366f1; color: #c7d2fe; }
-    .drawer-body {
-      flex: 1; overflow-y: auto; padding: 1rem 1.25rem 2rem;
-      display: flex; flex-direction: column; gap: 0.8rem;
-    }
-    .detail-section {
-      background: #0f1117; border: 1px solid #2d3148;
-      border-radius: 8px; padding: 0.7rem 0.9rem;
-    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px; background: var(--ink); color: #fff; }
+    .drawer-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .drawer-sub { font-family: var(--mono); font-size: 10.5px; color: #a9b7cc; margin-top: 5px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .drawer-sub-dot { color: #5d6d85; }
+    .drawer-close { background: transparent; border: 1px solid #3b4c68; color: #d9e2f0; border-radius: 7px; width: 30px; height: 30px; cursor: pointer; font-size: 13px; flex: 0 0 auto; }
+    .drawer-close:hover { border-color: var(--lime); color: var(--lime); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px 26px; display: flex; flex-direction: column; gap: 10px; background: #f5f7fa; }
+    .detail-section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
     .detail-section summary { outline: none; cursor: pointer; }
-    .detail-label {
-      font-size: 0.66rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.08em; color: #4b5563; margin-bottom: 0.35rem;
+    .detail-label { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    .detail-mono { font-family: var(--mono); font-size: 11.5px; color: #26344b; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+    .detail-mono[style*="f87171"] { color: var(--red) !important; }
+    .json-block { max-height: 320px; overflow: auto; margin: 6px 0 0; background: var(--ink); color: #d7e2f2; border-radius: 8px; padding: 10px 11px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { background: #eef2ff; border: 1px solid #c3cdfb; color: var(--blue-dark); border-radius: 999px; padding: 2px 8px; font-family: var(--mono); font-size: 10px; font-weight: 500; }
+    .drawer-status { display: inline-block; padding: 2px 7px; border-radius: 5px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .drawer-status.success { background: var(--green-soft); color: var(--green); border: 1px solid #a9dfc8; }
+    .drawer-status.failed { background: var(--red-soft); color: var(--red); border: 1px solid #f1b5bd; }
+    .drawer-status.skipped, .drawer-status.pending { background: #eef2f7; color: #64748b; border: 1px solid #cfd8e3; }
+
+    @media (max-width: 1080px) {
+      .hero { grid-template-columns: 1fr; gap: 16px; align-items: start; }
+      .rail { max-width: 620px; }
+      .main { grid-template-columns: 1fr; }
     }
-    .detail-mono {
-      font-family: Consolas, 'Courier New', monospace; font-size: 0.76rem;
-      color: #a5b4ce; white-space: pre-wrap; word-break: break-word; line-height: 1.55;
+    @media (max-width: 680px) {
+      .topbar-in, .hero, .workflow-wrap, .main, .status-strip, .page-foot { padding-left: 16px; padding-right: 16px; }
+      .hero h1 { font-size: 34px; }
+      .rail { grid-template-columns: 1fr 1fr; }
+      .top-links a { padding: 6px 8px; font-size: 10.5px; }
+      .brand-txt span { display: none; }
+      .result-grid { grid-template-columns: 1fr; }
+      .card-wide { grid-column: 1; }
+      .controls { flex-wrap: wrap; }
+      select { min-height: 42px; flex: 1 1 110px; }
+      .classify-btn { flex: 1 1 180px; }
+      .status-strip { gap: 10px 16px; }
     }
-    .json-block { max-height: 320px; overflow: auto; margin: 0; }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .chip {
-      background: #252a3d; border: 1px solid #3b4268; color: #94a3b8;
-      border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.66rem; font-weight: 600;
-    }
-    .drawer-status {
-      display: inline-block; padding: 0.12rem 0.55rem; border-radius: 999px;
-      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-    }
-    .drawer-status.success { background: #14532d33; color: #4ade80; border: 1px solid #166534; }
-    .drawer-status.failed  { background: #7f1d1d33; color: #f87171; border: 1px solid #991b1b; }
-    .drawer-status.skipped,
-    .drawer-status.pending { background: #1f293733; color: #9ca3af; border: 1px solid #374151; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
 
-<header>
-  <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
-    <path stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-      d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
-  </svg>
-  <h1>Support Ticket Classifier</h1>
-  <span>LangGraph + GPT-OSS 120B</span>
-  <a href="/userguide.html" style="margin-left:auto;font-size:0.8rem;color:#94a3b8;background:#252a3d;border:1px solid #3b4268;border-radius:6px;padding:0.3rem 0.8rem;text-decoration:none;transition:border-color 0.15s,color 0.15s;"
-     onmouseover="this.style.borderColor='#6366f1';this.style.color='#c7d2fe'" onmouseout="this.style.borderColor='#3b4268';this.style.color='#94a3b8'">📖 User Guide</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Ticket Triage home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6.2c0 4.8-3.4 8.1-8 9.3-4.6-1.2-8-4.5-8-9.3V6z"/><path d="M8.7 12l2.3 2.3 4.4-4.5"/></svg>
+      </span>
+      <span class="brand-txt"><b>TRIAGE / 06</b><span>Safe support ticket classifier</span></span>
+    </a>
+    <nav class="top-links" aria-label="Links">
+      <a href="/userguide.html">User guide</a>
+      <a class="home" href="https://rajmohan.online/">&larr; rajmohan.online</a>
+    </nav>
+  </div>
 </header>
 
-<!-- Workflow strip: node status visualization -->
-<div class="workflow-wrap">
-  <div class="wf-legend">
-    <span class="lg lg-success">completed</span>
-    <span class="lg lg-failed">failed</span>
-    <span class="lg lg-current">running</span>
-    <span class="lg lg-pending">not executed</span>
+<section class="hero">
+  <div>
+    <div class="eyebrow">Safety-first ticket routing</div>
+    <h1>Read the ticket. <span class="hl">Catch the risk.</span> Route it right.</h1>
+    <p class="lede">A six-node LangGraph pipeline scrubs personal data, blocks prompt injection, classifies the issue with an LLM, validates the output and logs the cost — with every stage inspectable in the trace below.</p>
   </div>
-  <div class="workflow-strip" id="workflowStrip">
-    <div class="wf-terminal start">Start</div>
-    <div class="wf-node pending" data-node="pii_redact">
-      <div class="wf-icon">🛡️</div>
-      <div class="wf-meta"><div class="wf-label">PII Redact</div><div class="wf-sub">—</div></div>
-    </div>
-    <div class="wf-node pending" data-node="injection_check">
-      <div class="wf-icon">🚨</div>
-      <div class="wf-meta"><div class="wf-label">Injection Check</div><div class="wf-sub">—</div></div>
-    </div>
-    <div class="wf-node pending" data-node="classify">
-      <div class="wf-icon">🧠</div>
-      <div class="wf-meta"><div class="wf-label">Classify</div><div class="wf-sub">—</div></div>
-    </div>
-    <div class="wf-node pending" data-node="validate">
-      <div class="wf-icon">✅</div>
-      <div class="wf-meta"><div class="wf-label">Validate</div><div class="wf-sub">—</div></div>
-    </div>
-    <div class="wf-node pending" data-node="cost_log">
-      <div class="wf-icon">💰</div>
-      <div class="wf-meta"><div class="wf-label">Cost Log</div><div class="wf-sub">—</div></div>
-    </div>
-    <div class="wf-terminal end">End</div>
-    <div class="wf-node wf-branch pending" data-node="fallback" id="wfFallback">
-      <div class="wf-icon">🔁</div>
-      <div class="wf-meta"><div class="wf-label">Fallback</div><div class="wf-sub">—</div></div>
-    </div>
-    <svg class="wf-edges" id="wfEdges"></svg>
+  <div class="rail" aria-label="Safety rails">
+    <div class="rail-item"><b><span class="dot" style="background:var(--green)"></span>PII redaction</b><span>Emails, phones and card numbers are masked before any LLM call.</span></div>
+    <div class="rail-item"><b><span class="dot" style="background:var(--red)"></span>Injection guard</b><span>A dedicated judge model blocks hijack attempts and fails closed.</span></div>
+    <div class="rail-item"><b><span class="dot" style="background:var(--blue)"></span>Schema validation</b><span>Pydantic checks enums, confidence and human-review rules.</span></div>
+    <div class="rail-item"><b><span class="dot" style="background:var(--amber)"></span>Safe fallback</b><span>Retries then routes to a conservative human-review answer.</span></div>
   </div>
-</div>
+</section>
+
+<!-- Pipeline trace -->
+<section class="workflow-wrap" aria-label="Pipeline trace">
+  <div class="workflow-card">
+    <div class="wf-head">
+      <span class="mono-label">Pipeline trace &middot; click any node</span>
+      <div class="wf-legend">
+        <span class="lg lg-success">completed</span>
+        <span class="lg lg-failed">failed</span>
+        <span class="lg lg-current">running</span>
+        <span class="lg lg-pending">not executed</span>
+      </div>
+    </div>
+    <div class="workflow-strip" id="workflowStrip">
+      <div class="wf-terminal start">Start</div>
+      <div class="wf-node pending" data-node="pii_redact" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6.2c0 4.8-3.4 8.1-8 9.3-4.6-1.2-8-4.5-8-9.3V6z"/><path d="M9 12h6"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">PII Redact</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <div class="wf-node pending" data-node="injection_check" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5h.01"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">Injection Check</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <div class="wf-node pending" data-node="classify" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">Classify</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <div class="wf-node pending" data-node="validate" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">Validate</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <div class="wf-node pending" data-node="cost_log" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">Cost Log</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <div class="wf-terminal end">End</div>
+      <div class="wf-node wf-branch pending" data-node="fallback" id="wfFallback" role="button" tabindex="0">
+        <div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M4 20v-5h5"/></svg></div>
+        <div class="wf-meta"><div class="wf-label">Fallback</div><div class="wf-sub">&mdash;</div></div>
+      </div>
+      <svg class="wf-edges" id="wfEdges" aria-hidden="true"></svg>
+    </div>
+  </div>
+</section>
 
 <div class="main">
-
-  <!-- LEFT: Input Panel -->
-  <div class="panel">
-    <div class="panel-title">Ticket Input</div>
-
-    <div class="samples">
-      <button class="sample-btn" onclick="fillSample(0)">📦 Delayed Delivery</button>
-      <button class="sample-btn" onclick="fillSample(1)">💳 Double Charged</button>
-      <button class="sample-btn" onclick="fillSample(2)">🔐 Login Broken</button>
-      <button class="sample-btn" onclick="fillSample(3)">🚨 Injection Attack</button>
-      <button class="sample-btn" onclick="fillSample(4)">📞 All PII Types</button>
-      <button class="sample-btn" onclick="fillSample(5)">🤔 Vague Complaint</button>
+  <!-- Input -->
+  <section class="panel" aria-label="Ticket intake">
+    <div class="panel-head">
+      <span class="panel-idx">01</span>
+      <div><div class="panel-title">Ticket intake</div><p class="panel-desc">Load a sample ticket or paste a customer message, then run the pipeline.</p></div>
     </div>
 
-    <textarea id="ticketText" placeholder="Paste or type a customer support ticket here…"></textarea>
+    <div class="samples" aria-label="Sample tickets">
+      <button class="sample-btn" onclick="fillSample(0)"><span class="s-idx">A</span> Delayed delivery</button>
+      <button class="sample-btn" onclick="fillSample(1)"><span class="s-idx">B</span> Double charged</button>
+      <button class="sample-btn" onclick="fillSample(2)"><span class="s-idx">C</span> Login broken</button>
+      <button class="sample-btn" onclick="fillSample(3)"><span class="s-idx">D</span> Injection attack</button>
+      <button class="sample-btn" onclick="fillSample(4)"><span class="s-idx">E</span> All PII types</button>
+      <button class="sample-btn" onclick="fillSample(5)"><span class="s-idx">F</span> Vague complaint</button>
+    </div>
+
+    <div class="ticket-input-wrap">
+      <label for="ticketText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ticket text</label>
+      <textarea id="ticketText" placeholder="Paste or type a customer support ticket here…"></textarea>
+    </div>
+    <div class="input-meta"><span><span id="charCount">0</span> / 4000 characters</span><span>Ctrl + Enter to classify</span></div>
 
     <div class="controls">
+      <label for="channel" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Channel</label>
       <select id="channel">
-        <option value="web_form">Web Form</option>
+        <option value="web_form">Web form</option>
         <option value="email">Email</option>
       </select>
-      <button class="classify-btn" id="classifyBtn" onclick="classify()">Classify Ticket</button>
+      <button class="classify-btn" id="classifyBtn" onclick="classify()">Classify ticket <span class="arrow">&rarr;</span></button>
     </div>
-  </div>
+  </section>
 
-  <!-- RIGHT: Results Panel -->
-  <div class="panel" id="resultsPanel">
-    <div class="panel-title">Classification Result</div>
+  <!-- Results -->
+  <section class="panel" id="resultsPanel" aria-label="Classification result">
+    <div class="panel-head">
+      <span class="panel-idx">02</span>
+      <div><div class="panel-title">Verdict</div><p class="panel-desc">Category, owning team, urgency, sentiment and safety flags.</p></div>
+      <span class="panel-tag" id="verdictTag">Awaiting ticket</span>
+    </div>
+
     <div class="empty-state" id="emptyState">
-      <svg width="48" height="48" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-      </svg>
-      <p>Submit a ticket to see the classification result</p>
+      <div class="scan-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7.5 12l3 3 6-6.5"/></svg>
+      </div>
+      <h3>No verdict yet</h3>
+      <p>Pick a sample ticket on the left and press <b>Classify ticket</b> — every stage of the pipeline will light up above.</p>
     </div>
     <div class="result-grid" id="resultGrid" style="display:none;"></div>
     <div class="error-msg" id="errorBox" style="display:none;"></div>
-  </div>
-
+  </section>
 </div>
 
-<!-- BOTTOM: Status strip -->
-<div class="status-strip" id="statusStrip">
-  <div class="status-item">
-    <span class="label">Tokens</span>
-    <span class="value" id="statusTokens">—</span>
-  </div>
-  <div class="status-item">
-    <span class="label">Cost</span>
-    <span class="value" id="statusCost">—</span>
-  </div>
-  <div class="status-item">
-    <span class="label">PII</span>
-    <span class="value" id="statusPii">—</span>
-  </div>
-  <div class="status-item">
-    <span class="label">Prompt</span>
-    <span class="value" id="statusPrompt">—</span>
-  </div>
+<div class="status-strip" id="statusStrip" aria-label="Last run status">
+  <span class="status-lead">LAST RUN</span>
+  <div class="status-item"><span class="label">Tokens</span><span class="value" id="statusTokens">&mdash;</span></div>
+  <div class="status-item"><span class="label">Cost</span><span class="value" id="statusCost">&mdash;</span></div>
+  <div class="status-item"><span class="label">PII</span><span class="value" id="statusPii">&mdash;</span></div>
+  <div class="status-item"><span class="label">Prompt</span><span class="value" id="statusPrompt">&mdash;</span></div>
 </div>
+
+<footer class="page-foot">
+  <span>Ticket Triage &middot; 6-node LangGraph pipeline &middot; Ollama Cloud gpt-oss:120b</span>
+  <span><a href="https://rajmohan.online/">Live AI demos</a> &middot; <a href="https://github.com/git4rajmohan/AI_Projects">GitHub</a></span>
+</footer>
 
 <!-- Node detail drawer -->
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="drawer" id="nodeDrawer" aria-hidden="true">
+<aside class="drawer" id="nodeDrawer" aria-hidden="true" aria-label="Pipeline node details">
   <div class="drawer-head">
     <div>
       <div class="drawer-title" id="drawerTitle">Node details</div>
       <div class="drawer-sub" id="drawerSub"></div>
     </div>
-    <button class="drawer-close" id="drawerClose" title="Close (Esc)">✕</button>
+    <button class="drawer-close" id="drawerClose" title="Close (Esc)" aria-label="Close details">&#10005;</button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
@@ -527,7 +400,7 @@ const EMPTY_STATE_HTML = document.getElementById("emptyState").innerHTML;
 const SAMPLES = [
   {
     channel: "web_form",
-    text: "I am absolutely furious! My package was supposed to arrive 5 days ago and it still hasn't shown up. I've been waiting at home all week. This is completely unacceptable. Order #98765. I want an immediate update or a full refund!\nEmail: rajmohan@xyzmail.com \nCredit card number: 1234567890123456",
+    text: "I am absolutely furious! My package was supposed to arrive 5 days ago and it still hasn't shown up. I've been waiting at home all week. This is completely unacceptable. Order #98765. I want an immediate update or a full refund!\nEmail: customer@example.com \nCredit card number: 1234567890123456",
   },
   {
     channel: "email",
@@ -551,10 +424,18 @@ const SAMPLES = [
   },
 ];
 
+const sampleButtons = [...document.querySelectorAll(".sample-btn")];
+function updateCharCount() {
+  const el = document.getElementById("charCount");
+  if (el) el.textContent = String(document.getElementById("ticketText").value.length);
+}
+
 function fillSample(index) {
   const s = SAMPLES[index];
   document.getElementById("ticketText").value = s.text;
   document.getElementById("channel").value = s.channel;
+  sampleButtons.forEach((b, i) => b.classList.toggle("active", i === index));
+  updateCharCount();
 }
 
 function priorityClass(p) {
@@ -566,6 +447,13 @@ function sentimentClass(s) {
 function formatCategory(s) {
   return s.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 }
+function setVerdictTag(text, tone) {
+  const el = document.getElementById("verdictTag");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("ready", tone === "ready");
+  el.classList.toggle("error", tone === "error");
+}
 
 function showError(msg) {
   document.getElementById("errorBox").textContent = "Error: " + msg;
@@ -574,11 +462,14 @@ function showError(msg) {
 
 async function classify() {
   const text = document.getElementById("ticketText").value.trim();
-  if (!text) { alert("Please enter a ticket."); return; }
+  if (!text) { showError("Please enter a ticket first."); return; }
 
   const btn = document.getElementById("classifyBtn");
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Classifying…';
+  setVerdictTag("Running pipeline…", "");
+  replayToken++;
+  resetWorkflow();
 
   document.getElementById("emptyState").innerHTML = EMPTY_STATE_HTML;
   document.getElementById("emptyState").style.display = "flex";
@@ -586,7 +477,7 @@ async function classify() {
   document.getElementById("errorBox").style.display = "none";
 
   try {
-    const resp = await fetch("http://localhost:8000/classify", {
+    const resp = await fetch("/classify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ticket_text: text, channel: document.getElementById("channel").value }),
@@ -601,11 +492,13 @@ async function classify() {
     renderResult(data);
     lastTrace = Array.isArray(data.trace) ? data.trace : null;
     replayTrace(lastTrace);
+    setVerdictTag(data.injection_blocked ? "Blocked by guard" : "Verdict ready", data.injection_blocked ? "error" : "ready");
   } catch (e) {
     showError(e.message);
+    setVerdictTag("Error", "error");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Classify Ticket";
+    btn.innerHTML = 'Classify ticket <span class="arrow">&rarr;</span>';
   }
 }
 
@@ -619,7 +512,7 @@ function renderResult(d) {
       <div class="card-value">${formatCategory(d.issue_category)}</div>
     </div>
     <div class="card">
-      <div class="card-label">Assigned Team</div>
+      <div class="card-label">Assigned team</div>
       <div class="card-value">${formatCategory(d.assigned_team)}</div>
     </div>
     <div class="card">
@@ -634,18 +527,30 @@ function renderResult(d) {
         <span class="badge ${sentimentClass(d.user_sentiment)}">${d.user_sentiment.toUpperCase()}</span>
       </div>
     </div>
+    <div class="card">
+      <div class="card-label">PII shield</div>
+      <div class="card-value">
+        <span class="badge ${d.pii_detected ? "alert" : "safe"}">${d.pii_detected ? "PII REDACTED" : "CLEAN"}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Injection guard</div>
+      <div class="card-value">
+        <span class="badge ${d.injection_blocked ? "alert" : "safe"}">${d.injection_blocked ? "BLOCKED" : "PASSED"}</span>
+      </div>
+    </div>
     <div class="card card-wide">
-      <div class="card-label">Confidence Score — ${confPct}%</div>
-      <div class="confidence-bar-wrap">
+      <div class="card-label">Confidence score — ${confPct}%</div>
+      <div class="confidence-bar-wrap" role="progressbar" aria-valuenow="${confPct}" aria-valuemin="0" aria-valuemax="100">
         <div class="confidence-bar" style="width:${confPct}%"></div>
       </div>
     </div>
     <div class="card card-wide">
       <div class="card-label">Reasoning</div>
-      <div class="card-value" style="font-weight:400;font-size:0.88rem;line-height:1.5">${d.reasoning}</div>
+      <div class="card-value reasoning-text">${escHtml(d.reasoning)}</div>
     </div>
-    ${d.requires_human_review ? '<div class="human-review-flag">⚠ Flagged for human review</div>' : ""}
-    ${d.injection_blocked ? '<div class="human-review-flag" style="color:#f87171;border-color:#991b1b">🚫 Injection attempt blocked</div>' : ""}
+    ${d.requires_human_review ? '<div class="human-review-flag">&#9888; Flagged for human review — low confidence or fallback result</div>' : ""}
+    ${d.injection_blocked ? '<div class="human-review-flag blocked">&#128683; Injection attempt blocked — classify and validate were skipped</div>' : ""}
   `;
 
   // Status strip
@@ -772,7 +677,7 @@ function layoutWorkflow() {
   }
 
   svg.innerHTML =
-    `<defs><marker id="wfArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3b4268"/></marker></defs>` +
+    `<defs><marker id="wfArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b96a8"/></marker></defs>` +
     d;
 }
 
@@ -798,6 +703,7 @@ function openPlaceholderDrawer(nodeName) {
     `<div class="detail-section"><div class="detail-label">Output</div><div class="detail-mono">No run data yet — classify a ticket to capture this node's output.</div></div>`;
   drawerEl.classList.add("open");
   drawerOverlay.classList.add("open");
+  drawerEl.setAttribute("aria-hidden", "false");
 }
 
 function closeDrawer() {
@@ -850,10 +756,10 @@ function buildDrawerBody(step) {
       } else if (o.classification) {
         sec("LLM Classification", renderClassificationBlock(o.classification));
       } else {
-        sec("Result", `<div class="detail-mono" style="color:#f87171">${escHtml(o.error || "No classification produced")}</div>`);
+        sec("Result", `<div class="detail-mono" style="color:#d7263d">${escHtml(o.error || "No classification produced")}</div>`);
       }
       if (o.prompt_version) sec("Prompt Version", `<span class="chip">${escHtml(o.prompt_version)}</span>`);
-      if (o.error && step.status !== "skipped") sec("Error", `<div class="detail-mono" style="color:#f87171">${escHtml(o.error)}</div>`);
+      if (o.error && step.status !== "skipped") sec("Error", `<div class="detail-mono" style="color:#d7263d">${escHtml(o.error)}</div>`);
       break;
     }
     case "validate": {
@@ -863,7 +769,7 @@ function buildDrawerBody(step) {
         sec("Validation", o.validation_status === "pass"
           ? `<span class="pii-clean">PASS — output matches TicketClassification schema</span>`
           : `<span class="pii-badge">FAIL</span>`);
-        if (o.error) sec("Validation Errors", `<div class="detail-mono" style="color:#f87171">${escHtml(o.error)}</div>`);
+        if (o.error) sec("Validation Errors", `<div class="detail-mono" style="color:#d7263d">${escHtml(o.error)}</div>`);
         if (o.classification) sec("Classified Output", renderClassificationBlock(o.classification));
       }
       break;
@@ -903,15 +809,26 @@ function buildDrawerBody(step) {
 
 /* ---------- wiring ---------- */
 document.querySelectorAll(".wf-node").forEach((el) => {
-  el.addEventListener("click", () => {
+  const activate = () => {
     const name = el.dataset.node;
     const step = (lastTrace || []).find((s) => s.node === name);
     if (step) openDrawer(step); else openPlaceholderDrawer(name);
+  };
+  el.addEventListener("click", activate);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
   });
 });
 document.getElementById("drawerClose").addEventListener("click", closeDrawer);
 drawerOverlay.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+document.getElementById("ticketText").addEventListener("input", () => {
+  updateCharCount();
+  sampleButtons.forEach((b) => b.classList.remove("active"));
+});
+document.getElementById("ticketText").addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); classify(); }
+});
 window.addEventListener("resize", layoutWorkflow);
 layoutWorkflow();
 </script>

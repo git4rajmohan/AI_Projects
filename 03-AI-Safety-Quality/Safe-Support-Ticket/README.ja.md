@@ -6,6 +6,8 @@
 
 **ライブパイプラインビジュアライザー付きの実運用レベル AI チケットトリアージ — LLM 分類器の周りに安全レール（PII マスキング、プロンプトインジェクションガード、検証、フォールバック）を施し、各ノードの出力を UI で確認できます。**
 
+カスタムの **Ticket Triage** UI（`demo_ui/index.html`）を同梱しています。淡いブループリント調のグリッド背景にネイビーのコントロールバーとライムのリスクハイライト、6 ノードのパイプライントレース、チケット入力と判定パネル、スライド式のノードインスペクターを備えた、安全デスクらしい独自デザインです。
+
 ## デモ動画
 
 [![Safe Support Ticket Demo](https://img.youtube.com/vi/KqG39BdxUxc/0.jpg)](https://youtu.be/KqG39BdxUxc)
@@ -48,6 +50,9 @@
 
 ## 🖼️ スクリーンショット
 
+### Ticket Triage UI — 概要
+![Ticket Triage 概要](docs/images/00_overview.png)
+
 ### グリーンパス — PII マスキング付きのクリーンな分類
 ![グリーンパス](docs/images/01_green_path.png)
 
@@ -56,6 +61,9 @@
 
 ### ノードインスペクター — PII マスキングのドロワー
 ![ノードドロワー](docs/images/03_node_drawer.png)
+
+### Injection Check インスペクター — ブロック判定と検出パターン
+![Injection Check ドロワー](docs/images/05_injection_drawer.png)
 
 ### 内蔵の 2 層構成ユーザーガイド
 ![ユーザーガイド](docs/images/04_userguide.png)
@@ -186,6 +194,8 @@ AI-Safe-Support-Ticket-Classifier/
 ├── graph.py                    # LangGraph パイプライン + run_pipeline_traced() トレース取得
 ├── schema.py                   # Pydantic enum 定義 + TicketClassification + TicketState
 ├── requirements.txt
+├── Dockerfile                   # python:3.12-slim イメージ、`python main.py` を :8000 で実行
+├── .dockerignore                # .env、キャッシュ、ドキュメント/メディアを除外
 ├── .env.example                 # 認証情報テンプレート (実際の .env は git-ignore 指定)
 ├── production_modules/
 │   ├── pii_redaction.py        # 正規表現による PII (個人識別情報) スクラバー
@@ -197,8 +207,9 @@ AI-Safe-Support-Ticket-Classifier/
 │   ├── prompt_versioning.py    # バージョン管理されたプロンプトレジストリ
 │   └── non_determinism.py      # Temperature / Seed 実験デモ
 ├── demo_ui/
-│   ├── index.html              # 単一ファイル UI: ワークフロー表示、ドロワー、リプレイアニメーション
-│   └── userguide.html          # 2 タブ構成ドキュメント (非エンジニア向け / 技術者向け)
+│   ├── index.html              # Ticket Triage UI: パイプライントレース、入力/判定パネル、ドロワー、リプレイ
+│   ├── userguide.html          # 2 タブ構成ドキュメント (UI スクリーンショット付き)
+│   └── shots/                  # アプリ内ユーザーガイドに埋め込まれたスクリーンショット
 ├── tests/
 │   └── test_classifier.py      # 8 件のオフラインテスト (モック LLM)
 └── docs/
@@ -220,7 +231,7 @@ AI-Safe-Support-Ticket-Classifier/
 | LLM | **Ollama Cloud** — `gpt-oss:120b` | `langchain-openai` 経由の OpenAI 互換エンドポイント |
 | 検証 | **Pydantic v2** | 列挙型で制約されたスキーマ + カスタムビジネスルール |
 | リトライ | **tenacity** | レート制限/検証エラー時の指数バックオフ |
-| フロントエンド | Vanilla HTML/CSS/JS | ビルド不要。手書きの SVG エッジ。シングルファイル配置 |
+| フロントエンド | Vanilla HTML/CSS/JS | Ticket Triage UI — 淡いブループリント調テーマ、Space Grotesk + IBM Plex Mono、手書き SVG エッジ、ビルド不要 |
 | テスト | **pytest** (8/8) | LLM モッキングにより完全オフライン |
 
 ## 📄 ライセンス

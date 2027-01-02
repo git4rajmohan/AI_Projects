@@ -1,0 +1,33 @@
+# secrets
+.env
+.env.local
+*.key
+
+# python runtime / caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local artifacts / docs / media
+.DS_Store
+Thumbs.db
+*.log
+*.mp4
+repo_assets/
+documentation.pdf
+demo_ui/*.mp4
+
+# tests not needed in image
+tests/
+
+# editor
+.vscode/
+.idea/
+
+# never copy docker helpers themselves
+Dockerfile
+.dockerignore
