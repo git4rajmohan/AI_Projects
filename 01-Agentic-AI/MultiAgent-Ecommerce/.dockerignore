@@ -1,0 +1,11 @@
+.env
+.venv
+__pycache__
+**/__pycache__
+*.db
+docs
+*.mp4
+*.jpg
+*.html
+!shop_ui.html
+Agent*.html

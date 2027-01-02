@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Agent — Storefront Concierge</title>
+<meta name="theme-color" content="#0d3f3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d3f3a'/%3E%3Cpath d='M9 11h14l-1.5 10h-11z' fill='none' stroke='%23ffd27a' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 11a4 4 0 0 1 8 0' fill='none' stroke='%23ffd27a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fbf4e6; --paper:#fffdf8; --ink:#211a13; --soft:#766758; --line:#e4d6c1;
+  --teal:#0d3f3a; --teal-2:#14554e; --mint:#dff0e8; --mint-ink:#0d5c4f;
+  --terra:#e2603c; --terra-dark:#c44a28; --gold:#f3b64c; --gold-soft:#fff1d3;
+  --peach:#ffe4d6; --sage:#e4efe2; --sky:#e3eef5; --plum:#f0e3ef;
+  --display:'Fraunces','Georgia',serif; --body:'DM Sans','Segoe UI',system-ui,sans-serif;
+  --radius:22px; --shadow:0 18px 44px rgba(72,48,20,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#fff9ef 0%,#fbf2e1 55%,#f8eedb 100%);color:var(--ink);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+
+/* Header */
+.topbar{background:var(--teal);color:#fff8ea;position:relative}
+.topbar-in{max-width:1420px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--teal);display:grid;place-items:center;flex:none;box-shadow:inset 0 -3px 0 rgba(13,63,58,.15)}
+.brand-mark svg{width:22px;height:22px}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-txt b{font:700 18px var(--display);letter-spacing:-.01em}
+.brand-txt span{font-size:11.5px;color:#b9d8cf;letter-spacing:.02em}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600}
+.session-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:11.5px;color:#e8f4ef}
+.session-pill i{width:7px;height:7px;border-radius:50%;background:#8ee0bf;display:inline-block}
+.home-link{color:#ffd27a;text-decoration:none}
+.home-link:hover{color:#fff}
+.awning{height:10px;background:repeating-linear-gradient(90deg,var(--gold) 0 44px,var(--terra) 44px 88px,#fff3d8 88px 132px);border-top:1px solid rgba(255,255,255,.15)}
+
+/* Shell */
+.shell{max-width:1420px;margin:0 auto;padding:22px 24px 30px;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:24px;align-items:start}
+.desk{min-width:0}
+.intro{max-width:860px;margin:0 0 16px}
+.eyebrow{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+.intro h1{font:700 clamp(32px,3.8vw,48px)/1.04 var(--display);letter-spacing:-.02em;margin:6px 0 8px;color:var(--teal)}
+.intro h1 em{font-style:italic;color:var(--terra)}
+.intro p{margin:0;color:var(--soft);font-size:15.5px;max-width:62ch}
+
+/* Chat card */
+.chat-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.journey{display:flex;gap:6px;padding:11px 12px;background:#f7ecd9;border-bottom:1px solid var(--line);overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;flex:1 0 auto;padding:7px 11px;border-radius:13px;border:1px solid transparent;color:var(--soft);min-width:max-content;transition:background .18s,border-color .18s,color .18s}
+.step-num{font:700 11px var(--body);color:var(--terra);opacity:.75}
+.step-ico{width:22px;height:22px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.step-ico svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.step-txt{display:flex;flex-direction:column;line-height:1.15}
+.step-txt b{font-size:12.5px;font-weight:700;color:inherit}
+.step-txt span{font-size:10.5px;opacity:.8}
+.step.active{background:var(--teal);border-color:var(--teal);color:#fff8ea}
+.step.active .step-num{color:var(--gold);opacity:1}
+.step.active .step-ico{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
+.step.done{background:var(--mint);border-color:#bfe0d3;color:var(--mint-ink)}
+.step.done .step-ico{background:#fff;border-color:#bfe0d3}
+
+.msgs{height:350px;overflow-y:auto;padding:18px 18px 10px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#fffdf8,#fffaf1)}
+.msgs::-webkit-scrollbar{width:9px}
+.msgs::-webkit-scrollbar-thumb{background:#d9c9b2;border-radius:9px;border:2px solid #fffaf1}
+.m{max-width:88%;display:flex;flex-direction:column;gap:4px}
+.m.user{align-self:flex-end;align-items:flex-end}
+.m.bot{align-self:flex-start;align-items:flex-start}
+.m .who{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:0 4px}
+.m.bot .who{color:var(--mint-ink)}
+.m .bubble{padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.m.bot .bubble{background:#fff;border:1px solid #e4d6c1;border-bottom-left-radius:5px;box-shadow:0 2px 0 #efe3d0}
+.m.user .bubble{background:var(--teal);color:#fff8ea;border-bottom-right-radius:5px}
+.m.sys{align-self:center;max-width:94%}
+.m.sys .bubble{background:var(--gold-soft);border:1px solid #edd39b;color:#725111;font-size:12.5px;padding:7px 13px;border-radius:999px;text-align:center}
+.bubble .md-h{font:700 16px/1.25 var(--display);margin:2px 0 6px;color:var(--teal)}
+.bubble hr{border:none;border-top:1px dashed var(--line);margin:9px 0}
+.bubble ul,.bubble ol{margin:5px 0 5px 19px;padding:0}
+.bubble li{margin:3px 0}
+.bubble code{background:#f4ecdf;border:1px solid #e6d8c3;border-radius:5px;padding:0 4px;font-size:12.5px}
+.bubble table{border-collapse:collapse;margin:8px 0;font-size:12.8px;width:100%}
+.bubble th{background:#f4ecdf;text-align:left;font-weight:700;padding:6px 9px;border:1px solid #e0d2bd}
+.bubble td{padding:5px 9px;border:1px solid #e8dccb;vertical-align:top}
+.bubble .handled{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bubble .hchip{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--mint);color:var(--mint-ink);border:1px solid #bfe0d3}
+.bubble .hchip.arrow{background:transparent;border:none;padding:2px 0;color:var(--soft)}
+.typing{display:inline-flex;align-items:center;gap:7px;color:var(--soft);font-size:13px}
+.typing span{display:inline-flex;gap:3px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--terra);animation:blink 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+.try{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 16px 2px}
+.try span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.try button{border:1px solid #dfcfb8;background:#fffaf0;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--teal)}
+.try button:hover{background:var(--gold-soft);border-color:#e3bf78}
+.try button:disabled,.cat-card:disabled{opacity:.55;cursor:not-allowed}
+.composer{display:flex;gap:8px;padding:12px 16px 8px;align-items:center}
+.composer input{flex:1;min-width:0;height:46px;border:1.5px solid #d9c8b1;border-radius:14px;background:#fff;padding:0 14px;font-size:14.5px;color:var(--ink)}
+.composer input::placeholder{color:#9b8b79}
+.composer input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,63,58,.14)}
+.send-btn{height:46px;padding:0 17px;border:0;border-radius:14px;background:var(--terra);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 3px 0 var(--terra-dark);transition:transform .1s,background .15s}
+.send-btn:hover{background:var(--terra-dark)}
+.send-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--terra-dark)}
+.send-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+.send-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.new-btn{height:46px;padding:0 13px;border:1.5px solid #d9c8b1;border-radius:14px;background:#fffaf0;font-weight:600;font-size:13px;color:var(--teal)}
+.new-btn:hover{background:var(--gold-soft);border-color:#e3bf78}
+.new-btn:disabled{opacity:.55;cursor:not-allowed}
+.chat-foot{display:flex;justify-content:space-between;gap:10px;padding:0 17px 11px;font-size:10.8px;color:var(--soft)}
+
+/* Catalog aisles */
+.catalog{margin-top:22px}
+.catalog-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:11px}
+.catalog-head h2{font:700 24px/1.15 var(--display);margin:4px 0 0;color:var(--teal)}
+.catalog-head > span{font-size:12px;color:var(--soft);white-space:nowrap}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cat-card{position:relative;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px;background:#fff;display:flex;flex-direction:column;gap:3px;min-height:172px;transition:transform .15s,box-shadow .15s}
+.cat-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(72,48,20,.10)}
+.cat-card.phone{background:linear-gradient(160deg,#fff3e6,#ffe0cf)}
+.cat-card.laptop{background:linear-gradient(160deg,#eef7ee,#dcebdc)}
+.cat-card.audio{background:linear-gradient(160deg,#eef4f8,#dfeaf2)}
+.cat-ico{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;border:1px solid rgba(33,26,19,.1);margin-bottom:5px;color:var(--teal)}
+.cat-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cat-kicker{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--terra)}
+.cat-card b{font:700 20px/1.15 var(--display);color:var(--ink)}
+.cat-items{font-size:12.5px;color:var(--soft);line-height:1.45}
+.cat-cta{margin-top:auto;padding-top:7px;font-size:12px;font-weight:700;color:var(--teal)}
+
+/* Right rail */
+.rail{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ticket,.team{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ticket{padding:18px 18px 14px}
+.ticket-head,.team-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ticket-head h2,.team-head h2{font:700 22px/1.15 var(--display);margin:3px 0 0;color:var(--teal)}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gold-soft);color:#725111;border:1px solid #ecd29a;white-space:nowrap}
+.badge.live{background:var(--mint);color:var(--mint-ink);border-color:#bfe0d3}
+.perf{height:8px;margin:8px -18px;background:radial-gradient(circle at 6px 4px,var(--cream) 3.2px,transparent 3.6px) 0 0/12px 8px repeat-x;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.ticket-rows{margin:0}
+.ticket-rows > div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed #eadfce;font-size:13px}
+.ticket-rows > div:last-child{border-bottom:none}
+.ticket-rows dt{color:var(--soft);flex:none}
+.ticket-rows dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.ticket-rows dd.empty{font-weight:400;color:#a69684}
+.ticket-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:4px}
+.ticket-total span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.ticket-total b{font:700 25px var(--display);color:var(--terra)}
+
+.team{padding:18px 16px 14px}
+.team-count{font-size:11px;color:var(--soft);white-space:nowrap;padding-top:4px}
+.flow{display:flex;flex-direction:column}
+.fc{position:relative;display:flex;align-items:flex-start;gap:10px;border:1.5px solid #e4d6c1;border-radius:14px;padding:10px 11px;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s}
+.fc-ico{width:30px;height:30px;border-radius:10px;background:#f7ecda;color:var(--teal);display:grid;place-items:center;flex:none;margin-top:1px}
+.fc-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fc-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.fc-step{font-size:9.5px;font-weight:800;letter-spacing:.11em;color:var(--soft)}
+.fc-body b{font-size:13px;line-height:1.25;color:var(--ink)}
+.fc-sub{font-size:11px;color:var(--soft);line-height:1.35}
+.fc-tool{font-size:10px;font-weight:600;color:#246070;background:#e6f2f6;border:1px solid #c8e0e9;border-radius:6px;padding:2px 7px;align-self:flex-start;margin-top:4px;opacity:.55;transition:opacity .2s,background .2s}
+.fc-stat{font-size:10px;font-weight:700;color:#9d8d7c;white-space:nowrap;padding-top:2px}
+.flow-line{display:flex;justify-content:center;padding:2px 0}
+.flow-line span{width:2px;height:10px;background:#e4d6c1;border-radius:2px}
+.fc.working{border-color:var(--terra);background:#fffaf3;box-shadow:0 0 0 3px rgba(226,96,60,.12)}
+.fc.working .fc-stat{color:var(--terra);animation:pulse 1.1s ease-in-out infinite}
+.fc.working .fc-tool{opacity:1}
+.fc.done{border-color:#9ecfb7;background:#f2fbf6}
+.fc.done .fc-ico{background:var(--mint);color:var(--mint-ink)}
+.fc.done .fc-stat{color:var(--mint-ink)}
+.fc.done .fc-tool{opacity:1;background:var(--mint);color:var(--mint-ink);border-color:#bfe0d3}
+.fc.trigger{background:var(--teal);border-color:var(--teal)}
+.fc.trigger .fc-kind{font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--gold)}
+.fc.trigger b{color:#fff8ea}
+.fc.trigger .fc-sub{color:#b9d8cf}
+.fc.trigger.lit{box-shadow:0 0 0 3px rgba(243,182,76,.28)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.page-foot{max-width:1420px;margin:0 auto;padding:0 24px 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.page-foot a{text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  .rail{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+}
+@media(max-width:780px){
+  .rail{grid-template-columns:1fr}
+  .cat-grid{grid-template-columns:1fr}
+  .cat-card{min-height:0}
+  .msgs{height:min(56vh,390px)}
+  .intro h1{font-size:34px}
+  .brand-txt span{display:none}
+  .top-right{gap:10px;font-size:12px}
+  .topbar-in,.shell,.page-foot{padding-left:16px;padding-right:16px}
+  .catalog-head{flex-direction:column;align-items:flex-start;gap:4px}
+  .catalog-head > span{white-space:normal}
+  .composer{padding:10px 12px 8px;gap:6px}
+  .send-btn{padding:0 13px}
+  .new-btn{padding:0 10px}
+  .chat-foot{padding-left:13px;padding-right:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Shop Agent home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 10.5H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+      </span>
+      <span class="brand-txt"><b>Shop Agent</b><span>Storefront Concierge</span></span>
+    </a>
+    <div class="top-right">
+      <span class="session-pill"><i aria-hidden="true"></i><span id="sessionPill">Fresh session</span></span>
+      <a class="home-link" href="https://rajmohan.online/">&larr; rajmohan.online</a>
+    </div>
+  </div>
+  <div class="awning" aria-hidden="true"></div>
+</header>
+
+<main class="shell">
+  <section class="desk">
+    <div class="intro">
+      <div class="eyebrow">Nova Market &middot; AI Storefront</div>
+      <h1>Tell us what you're <em>shopping for.</em></h1>
+      <p>One concierge greets you, then hands you to a product guide, a checkout clerk and a receipt writer. Chat naturally &mdash; the team passes your details through shared session state while you watch every handoff.</p>
+    </div>
+
+    <div class="chat-card">
+      <div class="journey" id="strip" aria-label="Shopping journey">
+        <div class="step" id="st-ecommerce_agent">
+          <span class="step-num">01</span>
+          <span class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.2-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>
+          <span class="step-txt"><b>Details</b><span>Welcome concierge</span></span>
+        </div>
+        <div class="step" id="st-catalog_agent">
+          <span class="step-num">02</span>
+          <span class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>
+          <span class="step-txt"><b>Catalog</b><span>Product guide</span></span>
+        </div>
+        <div class="step" id="st-checkout_agent">
+          <span class="step-num">03</span>
+          <span class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.2-6.5-10.4A4 4 0 0 1 12 8a4 4 0 0 1 6.5 2.6C18.5 15.8 12 21 12 21Z"/></svg></span>
+          <span class="step-txt"><b>Delivery</b><span>Checkout clerk</span></span>
+        </div>
+        <div class="step" id="st-order_summary_agent">
+          <span class="step-num">04</span>
+          <span class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span>
+          <span class="step-txt"><b>Receipt</b><span>Order writer</span></span>
+        </div>
+      </div>
+
+      <div class="msgs" id="msgs" aria-live="polite" aria-label="Conversation with the storefront concierge"></div>
+
+      <div class="try" id="try">
+        <span>Try</span>
+        <button type="button" data-prompt="Hi! I'm ready to shop.">Start shopping</button>
+        <button type="button" data-prompt="Show me smartphones">Smartphones</button>
+        <button type="button" data-prompt="Show me laptops">Laptops</button>
+        <button type="button" data-prompt="Show me headphones">Headphones</button>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <input id="inp" type="text" placeholder="Say hi, or tell us what you're looking for…" aria-label="Message the concierge" />
+        <button class="send-btn" id="send" type="submit">Send <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button>
+        <button class="new-btn" id="new" type="button" title="Start a fresh session">New</button>
+      </form>
+      <div class="chat-foot"><span id="sid">Session &mdash;</span><span>Demo storefront &middot; Ollama Cloud gpt-oss:120b</span></div>
+    </div>
+
+    <section class="catalog" aria-label="Demo catalog">
+      <div class="catalog-head">
+        <div><div class="eyebrow">Demo catalog</div><h2>Three aisles, seven picks.</h2></div>
+        <span>Tap an aisle to ask the concierge</span>
+      </div>
+      <div class="cat-grid">
+        <button type="button" class="cat-card phone" data-prompt="Show me smartphones">
+          <span class="cat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+          <span class="cat-kicker">AISLE 01</span>
+          <b>Smartphones</b>
+          <span class="cat-items">Pixel 9 &middot; iPhone 16 &middot; Galaxy S25</span>
+          <span class="cat-cta">Browse aisle &rarr;</span>
+        </button>
+        <button type="button" class="cat-card laptop" data-prompt="Show me laptops">
+          <span class="cat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2.5 19h19"/></svg></span>
+          <span class="cat-kicker">AISLE 02</span>
+          <b>Laptops</b>
+          <span class="cat-items">MacBook Air M3 &middot; Dell Inspiron</span>
+          <span class="cat-cta">Browse aisle &rarr;</span>
+        </button>
+        <button type="button" class="cat-card audio" data-prompt="Show me headphones">
+          <span class="cat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.6"/><rect x="17" y="13" width="4" height="7" rx="1.6"/></svg></span>
+          <span class="cat-kicker">AISLE 03</span>
+          <b>Headphones</b>
+          <span class="cat-items">Sony WH-1000XM6 &middot; Boat Rockerz</span>
+          <span class="cat-cta">Browse aisle &rarr;</span>
+        </button>
+      </div>
+    </section>
+  </section>
+
+  <aside class="rail">
+    <section class="ticket" aria-label="Order ticket">
+      <div class="ticket-head">
+        <div><div class="eyebrow">Your order ticket</div><h2 id="ticketTitle">Waiting for you</h2></div>
+        <span class="badge" id="ticketBadge">New</span>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <dl class="ticket-rows">
+        <div><dt>Guest</dt><dd id="v-name" class="empty">Not saved yet</dd></div>
+        <div><dt>Email</dt><dd id="v-email" class="empty">Not saved yet</dd></div>
+        <div><dt>Mobile</dt><dd id="v-mobile" class="empty">Not saved yet</dd></div>
+        <div><dt>In the bag</dt><dd id="v-cart" class="empty">Empty</dd></div>
+        <div><dt>Deliver to</dt><dd id="v-address" class="empty">Not saved yet</dd></div>
+      </dl>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="ticket-total"><span>Order total</span><b id="v-total">&mdash;</b></div>
+    </section>
+
+    <section class="team" aria-label="Concierge team">
+      <div class="team-head">
+        <div><div class="eyebrow">Who's working on it</div><h2>Your concierge team</h2></div>
+        <span class="team-count">4 specialists</span>
+      </div>
+      <div class="flow" id="flow">
+        <div class="fc trigger" id="fc-trigger">
+          <div class="fc-body"><span class="fc-kind">TRIGGER</span><b>Your message</b><span class="fc-sub" id="fc-trigger-sub">Say hi with your name, email and mobile</span></div>
+        </div>
+        <div class="flow-line" aria-hidden="true"><span></span></div>
+
+        <div class="fc idle" id="fc-ecommerce_agent">
+          <div class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.2-5.5 7-5.5s7 1.9 7 5.5"/></svg></div>
+          <div class="fc-body">
+            <span class="fc-step">01 &middot; ROOT ORCHESTRATOR</span>
+            <b>Welcome &amp; details</b>
+            <span class="fc-sub">Greets you, saves name, email, mobile</span>
+            <span class="fc-tool" id="ftool-ecommerce_agent">save_user_info</span>
+          </div>
+          <span class="fc-stat" id="fstat-ecommerce_agent">Waiting</span>
+        </div>
+        <div class="flow-line" aria-hidden="true"><span></span></div>
+
+        <div class="fc idle" id="fc-catalog_agent">
+          <div class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+          <div class="fc-body">
+            <span class="fc-step">02 &middot; SPECIALIST</span>
+            <b>Product guide</b>
+            <span class="fc-sub">Shows categories, prices, adds to bag</span>
+            <span class="fc-tool" id="ftool-catalog_agent">save_cart</span>
+          </div>
+          <span class="fc-stat" id="fstat-catalog_agent">Waiting</span>
+        </div>
+        <div class="flow-line" aria-hidden="true"><span></span></div>
+
+        <div class="fc idle" id="fc-checkout_agent">
+          <div class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.2-6.5-10.4A4 4 0 0 1 12 8a4 4 0 0 1 6.5 2.6C18.5 15.8 12 21 12 21Z"/></svg></div>
+          <div class="fc-body">
+            <span class="fc-step">03 &middot; SPECIALIST</span>
+            <b>Checkout clerk</b>
+            <span class="fc-sub">Collects your shipping address</span>
+            <span class="fc-tool" id="ftool-checkout_agent">save_shipping_address</span>
+          </div>
+          <span class="fc-stat" id="fstat-checkout_agent">Waiting</span>
+        </div>
+        <div class="flow-line" aria-hidden="true"><span></span></div>
+
+        <div class="fc idle" id="fc-order_summary_agent">
+          <div class="fc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div>
+          <div class="fc-body">
+            <span class="fc-step">04 &middot; SPECIALIST</span>
+            <b>Receipt writer</b>
+            <span class="fc-sub">Reads only from saved state, renders receipt</span>
+            <span class="fc-tool">reads state</span>
+          </div>
+          <span class="fc-stat" id="fstat-order_summary_agent">Waiting</span>
+        </div>
+        <div class="flow-line" aria-hidden="true"><span></span></div>
+
+        <div class="fc trigger out" id="fc-output">
+          <div class="fc-body"><span class="fc-kind">OUTPUT</span><b>Order receipt</b><span class="fc-sub" id="fc-output-sub">Appears after checkout</span></div>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer class="page-foot">
+  <span>&copy; 2026 rajmohan.online &middot; Shop Agent demo</span>
+  <span><a href="https://rajmohan.online/">Live AI demos</a></span>
+</footer>
+
+<script>
+const APP = "ecommerce_agent";
+const USER = "shopuser";
+let sessionId = null, activeStep = null, doneSteps = new Set(), busy = false, receiptDone = false;
+
+const msgs = document.getElementById("msgs");
+const inp = document.getElementById("inp");
+const sendBtn = document.getElementById("send");
+const newBtn = document.getElementById("new");
+const composer = document.getElementById("composer");
+const ticketTitle = document.getElementById("ticketTitle");
+const ticketBadge = document.getElementById("ticketBadge");
+const sessionPill = document.getElementById("sessionPill");
+const fields = {
+  name: document.getElementById("v-name"),
+  email: document.getElementById("v-email"),
+  mobile: document.getElementById("v-mobile"),
+  cart: document.getElementById("v-cart"),
+  address: document.getElementById("v-address"),
+  total: document.getElementById("v-total")
+};
+const STEP_ORDER = ["ecommerce_agent", "catalog_agent", "checkout_agent", "order_summary_agent"];
+const AGENT_LABEL = {
+  ecommerce_agent: "Welcome & details",
+  catalog_agent: "Product guide",
+  checkout_agent: "Checkout clerk",
+  order_summary_agent: "Receipt writer"
+};
+const AGENT_DOING = {
+  ecommerce_agent: "saving your details…",
+  catalog_agent: "browsing the catalog…",
+  checkout_agent: "saving your address…",
+  order_summary_agent: "writing your receipt…"
+};
+const promptButtons = [...document.querySelectorAll("[data-prompt]")];
+
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s == null ? "" : String(s);
+  return d.innerHTML;
+}
+
+/* Minimal markdown for agent replies: tables, headings, hr, bold/italics, inline code, lists. */
+function md(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  const inline = (s) => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  while (i < lines.length) {
+    const L = lines[i];
+    if (/^\s*\|(.+)\|\s*$/.test(L) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(L);
+      i += 2;
+      const body = [];
+      while (i < lines.length && /^\s*\|(.+)\|\s*$/.test(lines[i])) { body.push(cells(lines[i])); i++; }
+      out.push("<table><thead><tr>" + head.map((h) => `<th>${inline(h)}</th>`).join("") + "</tr></thead><tbody>"
+        + body.map((r) => "<tr>" + r.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("")
+        + "</tbody></table>");
+      continue;
+    }
+    if (/^#{1,4}\s/.test(L)) { out.push(`<div class="md-h">${inline(L.replace(/^#+\s/, ""))}</div>`); i++; continue; }
+    if (/^\s*(---+|___+)\s*$/.test(L)) { out.push("<hr>"); i++; continue; }
+    if (/^\s*[-*]\s+/.test(L)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(inline(lines[i].replace(/^\s*[-*]\s+/, ""))); i++; }
+      out.push("<ul>" + items.map((t) => `<li>${t}</li>`).join("") + "</ul>");
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(L)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(inline(lines[i].replace(/^\s*\d+\.\s+/, ""))); i++; }
+      out.push("<ol>" + items.map((t) => `<li>${t}</li>`).join("") + "</ol>");
+      continue;
+    }
+    if (/^\s*$/.test(L)) { i++; continue; }
+    out.push(`<div>${inline(L)}</div>`);
+    i++;
+  }
+  return out.join("\n");
+}
+
+function addMsg(kind, html) {
+  const wrap = document.createElement("div");
+  wrap.className = "m " + kind;
+  if (kind !== "sys") {
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = kind === "user" ? "You" : "Concierge";
+    wrap.appendChild(who);
+  }
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+  wrap.appendChild(bubble);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  return bubble;
+}
+
+function typingHtml() {
+  return '<span class="typing"><span><i></i><i></i><i></i></span> Concierge is checking&hellip;</span>';
+}
+
+function setBusy(state) {
+  busy = state;
+  sendBtn.disabled = state;
+  newBtn.disabled = state;
+  promptButtons.forEach((b) => { b.disabled = state; });
+}
+
+function setCardState(name, state, label) {
+  const card = document.getElementById("fc-" + name);
+  if (!card) return;
+  card.className = "fc " + state;
+  const stat = document.getElementById("fstat-" + name);
+  if (stat) stat.textContent = label || (state === "working" ? AGENT_DOING[name] || "working…" : state === "done" ? "Done" : "Waiting");
+}
+
+function litTrigger(text) {
+  const tr = document.getElementById("fc-trigger");
+  tr.classList.add("lit");
+  const sub = document.getElementById("fc-trigger-sub");
+  if (sub && text) sub.textContent = text;
+}
+
+function litOutput(text) {
+  const out = document.getElementById("fc-output");
+  out.classList.add("lit");
+  const sub = document.getElementById("fc-output-sub");
+  if (sub && text) {
+    const plain = String(text).replace(/[#*`|]/g, " ").replace(/\s+/g, " ").trim();
+    sub.textContent = plain.slice(0, 64);
+  }
+}
+
+function markStep(name) {
+  const i = STEP_ORDER.indexOf(name);
+  if (i < 0) return;
+  if (activeStep !== null && activeStep !== i) doneSteps.add(activeStep);
+  activeStep = i;
+  STEP_ORDER.forEach((n, j) => {
+    const el = document.getElementById("st-" + n);
+    if (!el) return;
+    el.classList.toggle("done", j < i || doneSteps.has(j));
+    el.classList.toggle("active", j === i);
+    if (j === i) setCardState(n, "working");
+    else if (doneSteps.has(j) || j < i) setCardState(n, "done");
+    else setCardState(n, "idle");
+  });
+}
+
+function completeStep(name) {
+  const i = STEP_ORDER.indexOf(name);
+  if (i < 0) return;
+  if (name === "order_summary_agent") receiptDone = true;
+  doneSteps.add(i);
+  if (activeStep === i) activeStep = null;
+  STEP_ORDER.forEach((n, j) => {
+    const el = document.getElementById("st-" + n);
+    if (!el) return;
+    el.classList.toggle("done", doneSteps.has(j));
+    el.classList.toggle("active", activeStep === j);
+  });
+}
+
+function toolSaved(name, toolName) {
+  const t = document.getElementById("ftool-" + name);
+  if (t && t.dataset.base) t.textContent = t.dataset.base + " · saved";
+  completeStep(name);
+  setCardState(name, "done", "Done");
+}
+
+function resetSteps() {
+  activeStep = null;
+  doneSteps.clear();
+  STEP_ORDER.forEach((n) => {
+    const st = document.getElementById("st-" + n);
+    if (st) st.className = "step";
+    setCardState(n, "idle");
+    const t = document.getElementById("ftool-" + n);
+    if (t && t.dataset.base) t.textContent = t.dataset.base;
+  });
+  document.getElementById("fc-trigger").classList.remove("lit");
+  document.getElementById("fc-output").classList.remove("lit");
+  document.getElementById("fc-trigger-sub").textContent = "Say hi with your name, email and mobile";
+  document.getElementById("fc-output-sub").textContent = "Appears after checkout";
+}
+
+function setSessionPill() {
+  sessionPill.textContent = sessionId ? "Session live" : "Fresh session";
+  document.getElementById("sid").textContent = sessionId ? "Session #" + sessionId.slice(0, 8) + "…" : "Session —";
+}
+
+function setField(el, value, placeholder) {
+  if (!el) return;
+  if (value == null || value === "") {
+    el.textContent = placeholder;
+    el.classList.add("empty");
+  } else {
+    el.textContent = value;
+    el.classList.remove("empty");
+  }
+}
+
+function setTicketBadge(text, live) {
+  ticketBadge.textContent = text;
+  ticketBadge.classList.toggle("live", !!live);
+}
+
+async function newState() {
+  if (!sessionId) return;
+  try {
+    const r = await fetch(`/apps/${APP}/users/${USER}/sessions/${sessionId}`);
+    if (!r.ok) return;
+    const s = await r.json();
+    const st = { ...(s.state || {}) };
+    const appState = (s.state && s.state["app:"]) || {};
+    const merged = Object.assign({}, st, appState, appState["app:"] || {});
+    const cart = merged.cart && typeof merged.cart === "object" ? merged.cart : null;
+    const item = merged.item || (cart && cart.product);
+    const qty = merged.quantity != null ? merged.quantity : (cart && cart.quantity);
+    const price = merged.price || (cart && cart.price);
+    setField(fields.name, merged.name, "Not saved yet");
+    setField(fields.email, merged.email, "Not saved yet");
+    setField(fields.mobile, merged.mobile, "Not saved yet");
+    setField(fields.address, merged.shipping_address, "Not saved yet");
+    if (item) setField(fields.cart, `${qty != null ? qty : 1} × ${item}`, "Empty");
+    else setField(fields.cart, null, "Empty");
+    setField(fields.total, price ? String(price) : null, "—");
+
+    if (receiptDone) {
+      ticketTitle.textContent = "Receipt ready";
+      setTicketBadge("Summarized", true);
+    } else if (merged.shipping_address && item) {
+      ticketTitle.textContent = "Ready to review";
+      setTicketBadge("Address saved", true);
+    } else if (item) {
+      ticketTitle.textContent = "Shopping in progress";
+      setTicketBadge("In bag", true);
+    } else if (merged.name) {
+      ticketTitle.textContent = "Shopping in progress";
+      setTicketBadge("Details saved", true);
+    } else {
+      ticketTitle.textContent = "Waiting for you";
+      setTicketBadge("New", false);
+    }
+  } catch (e) { /* state polling is best-effort */ }
+}
+
+function resetWorkflow() {
+  if (busy) return;
+  sessionId = null;
+  receiptDone = false;
+  setSessionPill();
+  resetSteps();
+  setField(fields.name, null, "Not saved yet");
+  setField(fields.email, null, "Not saved yet");
+  setField(fields.mobile, null, "Not saved yet");
+  setField(fields.cart, null, "Empty");
+  setField(fields.address, null, "Not saved yet");
+  setField(fields.total, null, "—");
+  ticketTitle.textContent = "Waiting for you";
+  setTicketBadge("New", false);
+  msgs.innerHTML = "";
+  addMsg("sys", "Say hi and share your name, email and mobile one at a time. Watch the journey steps light up and your order ticket fill in as the team hands you along.");
+  inp.value = "";
+  inp.focus();
+}
+
+async function send(text) {
+  if (!text.trim() || busy) return;
+  setBusy(true);
+  inp.value = "";
+  addMsg("user", esc(text.trim()));
+  litTrigger(`"${text.trim().slice(0, 38)}${text.trim().length > 38 ? "…" : ""}"`);
+  const holder = addMsg("bot", typingHtml());
+
+  try {
+    if (!sessionId) {
+      const r0 = await fetch(`/apps/${APP}/users/${USER}/sessions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      if (!r0.ok) throw new Error("Could not start a session (HTTP " + r0.status + ").");
+      sessionId = (await r0.json()).id;
+      setSessionPill();
+    }
+    const body = { appName: APP, userId: USER, sessionId, newMessage: { role: "user", parts: [{ text: text.trim() }] }, streaming: false };
+    const r = await fetch("/run_sse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) {
+      const t = await r.text();
+      throw new Error(`HTTP ${r.status}: ${t.slice(0, 300)}`);
+    }
+
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", full = "", lastAgent = null;
+    const seenAgents = [];
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        for (const line of chunk.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          const raw = line.slice(5).trim();
+          if (!raw) continue;
+          let ev;
+          try { ev = JSON.parse(raw); } catch (e) { continue; }
+          if (ev.sessionId) { sessionId = ev.sessionId; setSessionPill(); }
+          const agent = ev.author;
+          if (agent && agent !== "user") {
+            if (!seenAgents.includes(agent)) seenAgents.push(agent);
+            if (agent !== lastAgent) markStep(agent);
+          }
+          if (agent) lastAgent = agent;
+          if (ev.content && ev.content.parts) {
+            for (const p of ev.content.parts) {
+              if (p.text && !p.thought && !/^\s*$/.test(p.text)) full += p.text;
+              if (p.functionCall) {
+                const fn = p.functionCall.name;
+                if (fn !== "transfer_to_agent" && fn !== "handoff" && AGENT_LABEL[agent] !== undefined) {
+                  toolSaved(agent, fn);
+                  markStep(agent);
+                }
+              }
+            }
+          }
+          if (ev.errorCode || ev.errorMessage) {
+            full += `\n\nError: ${ev.errorMessage || ev.errorCode}`;
+          }
+        }
+      }
+    }
+
+    const handled = seenAgents.length
+      ? '<div class="handled">' + seenAgents.map((a) => `<span class="hchip">${esc(AGENT_LABEL[a] || a)}</span>`).join('<span class="hchip arrow">&rarr;</span>') + "</div>"
+      : "";
+    holder.innerHTML = handled + md(full.trim() || "(The concierge returned an empty response — please try again.)");
+    if (lastAgent) {
+      if (lastAgent === "order_summary_agent") completeStep(lastAgent);
+      setCardState(lastAgent, "done");
+      litOutput(full.trim().slice(0, 60));
+    }
+    await newState();
+  } catch (e) {
+    holder.innerHTML = `<span style="color:#b23b26;font-weight:600">Something went wrong.</span> ${esc(e.message || e)}`;
+  } finally {
+    setBusy(false);
+    inp.focus();
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+/* Init base tool labels for reset */
+["ecommerce_agent", "catalog_agent", "checkout_agent", "order_summary_agent"].forEach((n) => {
+  const t = document.getElementById("ftool-" + n);
+  if (t) t.dataset.base = t.textContent;
+});
+
+composer.addEventListener("submit", (e) => { e.preventDefault(); send(inp.value); });
+promptButtons.forEach((b) => b.addEventListener("click", () => send(b.dataset.prompt || "")));
+newBtn.addEventListener("click", resetWorkflow);
+resetWorkflow();
+</script>
+</body>
+</html>

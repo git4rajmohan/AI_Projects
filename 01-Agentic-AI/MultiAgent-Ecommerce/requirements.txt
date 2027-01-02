@@ -1,3 +1,4 @@
 google-adk
 python-dotenv
 litellm==1.74.1
+uvicorn

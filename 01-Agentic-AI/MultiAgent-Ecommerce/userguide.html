@@ -196,6 +196,12 @@
     .tab-panel { display: block !important; border: none; box-shadow: none; padding: 0; }
     .tab-panel + .tab-panel { margin-top: 30px; page-break-before: always; }
   }
+
+  .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 18px 0; }
+  .shot { margin: 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid #dfe3ea; border-radius: 14px; box-shadow: 0 8px 22px rgba(31,41,55,.10); }
+  .shot figcaption { margin-top: 8px; font-size: .86rem; color: #6b7280; line-height: 1.5; }
+  .shot.wide { margin: 18px 0; }
 </style>
 </head>
 <body>
@@ -206,6 +212,7 @@
     <p>A conversational shopping assistant built with Google ADK multi-agent architecture. Browse a catalog, add items to your cart, provide your details, and get a complete order summary — all through natural chat.</p>
     <div class="hero-badges">
       <span class="badge">Google ADK</span>
+      <span class="badge">Custom Storefront Concierge UI</span>
       <span class="badge">4 Agents</span>
       <span class="badge">Ollama Cloud · gpt-oss:120b</span>
       <span class="badge">LiteLLM</span>
@@ -235,6 +242,23 @@
       <b class="tag info">Good to know</b>
       Behind the scenes this is not one big program — it is a <b>team of 4 small AI agents</b>, each an expert in one step of your shopping journey, working together. You just chat; they coordinate.
     </div>
+
+    <h2 class="section"><span class="ico">✨</span> The Storefront Concierge UI</h2>
+    <p>The project ships its own shop-themed web UI (<code class="inline">server.py</code> + <code class="inline">shop_ui.html</code>) next to the ADK agents. It feels like a small storefront rather than a debug console:</p>
+    <ul>
+      <li><b>Concierge chat</b> — talk in plain language and watch the four-step journey strip (Details → Catalog → Delivery → Receipt) light up.</li>
+      <li><b>Order ticket</b> (right rail) — fills in live with your name, email, mobile, item in the bag, shipping address and order total.</li>
+      <li><b>Concierge team</b> (right rail) — each agent card shows its status (Waiting / working / Done), the tool it saved (<code class="inline">save_user_info</code>, <code class="inline">save_cart</code>, <code class="inline">save_shipping_address</code>) and the handoff trail.</li>
+      <li><b>Demo catalog aisles</b> — Smartphones, Laptops and Headphones cards; click an aisle (or a <i>Try</i> chip) to ask the concierge directly.</li>
+      <li><b>New</b> — starts a fresh session and clears the ticket, chat and team rail.</li>
+    </ul>
+    <div class="shot-grid">
+      <figure class="shot"><img src="docs/screenshots/01-storefront-details.png" alt="Storefront Concierge after saving customer details with order ticket filled"><figcaption>Details saved — the root concierge called <code class="inline">save_user_info</code> and the order ticket shows name, email and mobile.</figcaption></figure>
+      <figure class="shot"><img src="docs/screenshots/02-storefront-catalog.png" alt="Storefront Concierge catalog guide showing smartphone prices"><figcaption>Catalog guide — the product specialist lists the three aisles and live prices; the journey moves to step 02.</figcaption></figure>
+      <figure class="shot"><img src="docs/screenshots/03-storefront-cart.png" alt="Storefront Concierge cart saved and checkout handoff"><figcaption>Cart saved — <code class="inline">save_cart</code> fills the order ticket (1 × Pixel 9, order total Rs.70,000) and hands off to checkout.</figcaption></figure>
+      <figure class="shot"><img src="docs/screenshots/04-storefront-summary.png" alt="Storefront Concierge receipt with all four agents done"><figcaption>Receipt ready — the receipt writer reads saved state only; all four agents and the journey steps show Done.</figcaption></figure>
+    </div>
+    <figure class="shot wide"><img src="docs/screenshots/05-storefront-team.png" alt="Storefront Concierge team rail showing saved tools and output card"><figcaption>The right-hand team rail: trigger, four specialist cards with saved tools, and the output receipt card.</figcaption></figure>
 
     <h2 class="section"><span class="ico">🔄</span> How It Works (Plain Language)</h2>
     <p>Think of it like visiting a store with four friendly staff members:</p>
@@ -319,14 +343,15 @@ SERPER_API_KEY=dummy-value</pre>
     </div></div>
 
     <div class="step"><div class="n">5</div><div class="body">
-      <b class="t">Launch the app</b>
-<pre class="code">adk web</pre>
-      <p>This starts a local web server. You will see something like <i>"Uvicorn running on http://localhost:8000"</i>. Keep this terminal window open — closing it stops the app.</p>
+      <b class="t">Launch the Storefront Concierge UI</b>
+<pre class="code">python server.py
+# or: uvicorn server:app --host 0.0.0.0 --port 8000</pre>
+      <p>Run this from the project root. <code class="inline">server.py</code> starts ADK's FastAPI app, serves <code class="inline">shop_ui.html</code> at <code class="inline">/</code> and keeps demo sessions in <code class="inline">shop_sessions.db</code>. Keep this terminal window open — closing it stops the app.</p>
     </div></div>
 
     <div class="step"><div class="n">6</div><div class="body">
-      <b class="t">Open the chat UI in your browser</b>
-      <p>Go to <code class="inline">http://localhost:8000</code> (or <code class="inline">http://127.0.0.1:8000</code>). On the left panel, select the agent: <b>ecommerce_agent</b>. A chat window opens.</p>
+      <b class="t">Open the storefront in your browser</b>
+      <p>Go to <code class="inline">http://localhost:8000</code> (or <code class="inline">http://127.0.0.1:8000</code>). The Storefront Concierge opens directly — no app picker needed. If you want the raw ADK trace UI instead, run <code class="inline">adk web</code> and select <b>ecommerce_agent</b>.</p>
     </div></div>
 
     <div class="step"><div class="n">7</div><div class="body">
@@ -520,16 +545,21 @@ SERPER_API_KEY=dummy-value</pre>
       <tr><td>Model gateway</td><td><code class="inline">litellm</code> (via <code class="inline">LiteLlm</code> wrapper)</td><td>Normalizes provider calls so ADK can talk to any LLM through one interface</td></tr>
       <tr><td>LLM</td><td>Ollama Cloud · <code class="inline">gpt-oss:120b</code></td><td>The reasoning engine for all 4 agents, called at <code class="inline">https://ollama.com/v1</code></td></tr>
       <tr><td>Config</td><td><code class="inline">python-dotenv</code></td><td>Loads <code class="inline">OLLAMA_API_KEY</code> / <code class="inline">SERPER_API_KEY</code> from <code class="inline">.env</code></td></tr>
-      <tr><td>Runtime / UI</td><td>ADK Dev Web UI (FastAPI + Uvicorn)</td><td>Chat interface, session inspector, event/state viewer at <code class="inline">localhost:8000</code></td></tr>
+      <tr><td>Custom UI</td><td><code class="inline">server.py</code> + <code class="inline">shop_ui.html</code> (FastAPI + single-file HTML/CSS/JS)</td><td>Storefront Concierge chat, order ticket, journey strip and agent team rail at <code class="inline">localhost:8000</code></td></tr>
+      <tr><td>Dev UI</td><td>ADK Dev Web UI (FastAPI + Uvicorn)</td><td>Optional raw event/state trace viewer via <code class="inline">adk web</code></td></tr>
       <tr><td>State</td><td>ADK in-memory session state</td><td>Shared key–value store written by tools, read by agents via instruction templates</td></tr>
     </table>
 
     <h2 class="section"><span class="ico">📁</span> Project Structure</h2>
     <div class="tree">
-<span class="d">AI_ADK02/</span>
-├── requirements.txt          <span class="note"># google-adk, python-dotenv, litellm==1.74.1</span>
+<span class="d">MultiAgent-Ecommerce/</span>
+├── requirements.txt          <span class="note"># google-adk, python-dotenv, litellm==1.74.1, uvicorn</span>
 ├── .env                      <span class="note"># OLLAMA_API_KEY, SERPER_API_KEY (secrets — not committed)</span>
+├── server.py                 <span class="note"># FastAPI wrapper: ADK API + serves shop_ui.html</span>
+├── shop_ui.html              <span class="note"># Storefront Concierge UI (single-file HTML/CSS/JS)</span>
+├── Dockerfile / .dockerignore
 ├── userguide.html            <span class="note"># this guide</span>
+├── <span class="d">docs/screenshots/</span>        <span class="note"># Storefront UI + ADK dev-UI screenshots</span>
 ├── <span class="d">ecommerce_agent/</span>          <span class="note"># ROOT agent package</span>
 │   ├── __init__.py           <span class="note"># from . import agent</span>
 │   └── agent.py              <span class="note"># root_agent + save_user_info() tool</span>
