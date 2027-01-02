@@ -5,12 +5,14 @@ the pipeline, review posts reviewer actions, everything else reads SQLite and
 returns the JSON documents those modules already produce. Request/response
 shapes live in models.py; no raw dicts cross the wire.
 """
+import re
 import shutil
 from pathlib import Path
 
+import fitz
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 import app.db as db
 from app.audit.recorder import build_audit_report
@@ -23,6 +25,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"],
                    allow_headers=["*"])
 
 UPLOAD_DIR = Path("data/uploads")  # ponytail: flat dir keyed by invoice_id stem; per-day/tenant split if needed
+ROOT_DIR = Path(__file__).resolve().parents[2]
+SAMPLES_DIR = ROOT_DIR / "data" / "invoices"
+UI_FILE = ROOT_DIR / "ui" / "index.html"
 
 
 def _detail(iid: str) -> dict:
@@ -62,6 +67,42 @@ def _result_out(r: WorkflowResult) -> dict:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+def ui_home() -> FileResponse:
+    return FileResponse(UI_FILE)
+
+
+@app.get("/samples")
+def list_samples() -> list[dict]:
+    if not SAMPLES_DIR.is_dir():
+        return []
+    return [{"name": p.stem} for p in sorted(SAMPLES_DIR.glob("*.pdf"))]
+
+
+@app.get("/samples/{name}")
+def sample_pdf(name: str) -> FileResponse:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise HTTPException(404, "sample not found")
+    path = SAMPLES_DIR / f"{name}.pdf"
+    if not path.is_file():
+        raise HTTPException(404, "sample not found")
+    return FileResponse(path, media_type="application/pdf")
+
+
+@app.get("/invoices/{iid}/preview")
+def invoice_preview(iid: str) -> Response:
+    """Page-1 PNG for the evidence panel (same-origin iframe-free document view)."""
+    path = _detail(iid)["document_path"]
+    if not path or not Path(path).exists():
+        raise HTTPException(404, "document file missing")
+    try:
+        with fitz.open(path) as doc:
+            png = doc[0].get_pixmap(dpi=130).tobytes("png")
+    except Exception as exc:
+        raise HTTPException(422, f"document preview failed: {exc}") from exc
+    return Response(content=png, media_type="image/png")
 
 
 @app.post("/invoices/upload", response_model=UploadOut)

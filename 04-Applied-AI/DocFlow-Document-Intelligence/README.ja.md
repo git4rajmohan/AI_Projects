@@ -6,120 +6,45 @@
 
 **AI が読み取り、コードが判断し、人間がリスクを担う**請求書承認ワークフローです。請求書 PDF（画像のみのスキャンでも）は LLM がフィールドごとの信頼度付きで読み取りますが、金銭に関する判断はすべて決定論的な検証と順序付きポリシールールが行い、本当にリスクの高い請求書だけが、証拠一式と並べて提示された状態で人間のレビュアーに届きます。
 
-> FastAPI · Streamlit · SQLite · PyMuPDF · Tesseract OCR · Ollama (live or mock) · pytest
-
-## デモ動画
-
-[![DocFlow Document Intelligence Demo](https://img.youtube.com/vi/C2iYbkT2brU/0.jpg)](https://youtu.be/C2iYbkT2brU)
-
-## このプロジェクトが示すもの
-
-- **ドキュメントインテリジェンス** — PDF テキストレイヤーの抽出（PyMuPDF）と、画像のみのスキャンに対する Tesseract OCR フォールバック。LLM による構造化フィールド抽出は**フィールドごとの信頼度スコア**付き
-- **決定論的な判断コア** — 9 つの検証チェック、二重/三重 PO マッチング、順序付きポリシールール R001–R008。すべて純粋な Python で**LLM への依存ゼロ**
-- **Human-in-the-loop 承認** — 証拠を先に見せるレビュアー UI（ドキュメント、フィールド、チェック結果、ルールの根拠を並列表示）で、approve / reject / request-info / correct-and-resubmit を実行
-- **追記専用の監査証跡** — パイプラインの各ステージがイベントを追記し、UI のワークフローストリップは監査イベント*から*描画されるため、表示がデータベースと食い違うことはありません
-- **測定可能な評価** — 10 の請求書シナリオに対する 6 レベルの評価ハーネスで、リスク加重エラースコア（クリティカルフィールドは ×5）を使用
-
-## なぜこのプロジェクトが存在するのか
-
-LLM が読み取り・抽出を担当し、決定論的な検証とポリシールールが金銭に関する判断を下す、本番スタイルのドキュメント AI ワークフローを示すプロジェクトです。リスクはレビューゲートを通じて人間が担います。LLM は優れた読み手ですが信頼できない判断者です。100 万円の支払いを、自信満々に間違えるのは高くつきます。そのためここでの抽出 LLM には、しきい値・承認・不正検知について一切の権限がありません。このパターンは契約審査、保険請求、医療事前承認にもそのまま一般化できます。
-
-## アーキテクチャ
-
-```text
-               請求書 (.pdf / 画像のみを含む)
-                            ↓
-            PyMuPDF テキスト抽出 (品質スコア判定付き)
-                            ↓
-             AI フィールド抽出 (Ollama または モック)
-             構造化 JSON + 項目ごとの信頼度スコア
-                            ↓
-        ┌───────────────────┴───────────────────┐
-        ↓                                       ↓
-取引先検証 (9項目のチェック)          明細行の自動計算 (コードによる再計算)
-        ↓                                       ↓
-        └───────────────────┬───────────────────┘
-                            ↓
-             請求書 ↔ 発注書 (PO) 照合
-         (2 Way マッチング + AI明細マッピング / コード検証)
-                            ↓
-             任意：受領書 (GR) 照合 (3 Way マッチング)
-                            ↓
-             決定論的ポリシーエンジン (ルール R001–R008 / 初回検知優先)
-                            ↓
-        ┌───────────────────┴───────────────────┐
-        ↓                                       ↓
-     自動承認                                手動確認 / 例外 / 却下
- (10万円未満 / 正常)                            ↓
-                                      手動レビュー画面 (Streamlit / 根拠優先表示)
-                                                ↓
-                                      基幹システム (SQLite) + 追記型監査ログ
-```
-
-**ポリシーエンジンは（検証レポート、マッチングレポート、抽出済み請求書）の純粋関数**であり、AI を一切使わずにユニットテストされています。唯一の AI コンポーネントは抽出（`app/extraction/`）で、OpenAI 互換の LLM 呼び出しで構造化 JSON を返します。LLM はデータベースには触れず、金銭に関する判断も一切行いません。
-
-## ワークフロー
-
-1. **アップロード → パイプライン実行**: `received → extracted → validated → matched → policy_decided → outcome` の各ステージが請求書ステータスを更新し、次のステージへ進む前に監査イベントを追記します
-2. **自動終了**: 10 万円未満のクリーンな請求書は自動承認（R008）。重複は挿入*前*に拒否（R001）され、ブロックイベントは元の請求書に記録されます。孤立行は発生しません
-3. **人間のループ**（リスクがある場合のみ）: レビュアーはドキュメント、抽出フィールド、9 件すべてのチェック、マッチングレポート、発火したルールを確認した上で、承認・拒否・情報請求・フィールド修正のいずれかを行います（修正はパイプラインの**検証ステージから**再入力され、修正フィールドの信頼度は 1.0、それ以外は元のスコアを維持 — 信頼度のすり替えはありません）
-
-## ポリシーエンジン — R001–R008（順序付き、最初に発火したルールが判断となり、発火したルールはすべて `reasons[]` に収集）
-
-| ルール | 発火条件 | 判断 |
-|---|---|---|
-| R001 | 同一ベンダー + 同一請求書番号が記録済み | **REJECT**（挿入前にブロック） |
-| R002 | 銀行口座 ≠ ベンダーマスタ | **HUMAN_REVIEW**（必須） |
-| R003 | PO 番号が見つからない | **EXCEPTION** |
-| R004 | いずれかのチェックが FAIL / MISMATCH | **EXCEPTION** |
-| R005 | クリティカルフィールドの信頼度 < 0.6 | **HUMAN_REVIEW** |
-| R006 | 合計 > ¥1,000,000 | **FINANCE_REVIEW** |
-| R007 | 合計 ≥ ¥100,000 | **MANAGER_REVIEW** |
-| R008 | すべて正常、< ¥100,000 | **AUTO_APPROVE** |
-
-しきい値、許容誤差、信頼度の下限はすべて決定論的な `.env` 設定であり、LLM は決して見ることができません。
-
-## 技術スタック
-
-| 領域 | 技術 |
-|---|---|
-| LLM 抽出 | OpenAI 互換クライアント → Ollama（`gpt-oss:120b`）、live **または** mock モード |
-| バックエンド | FastAPI（8 ルート）+ Pydantic v2 ワイヤモデル |
-| レビュアー UI | Streamlit（薄い `requests` クライアント — DB への直接アクセスなし） |
-| ドキュメント | PyMuPDF（テキストレイヤー + ラスタライズ）、pytesseract + Pillow（オプションの OCR） |
-| ストレージ | SQLite（vendors、POs、receipts、invoices、exceptions、reviews、audit_events） |
-| テスト | pytest — 101 passed, 1 skipped（スキップされたテストは実 LLM が必要） |
-
-Mock ファースト設計：`.env` は初期状態で `EXTRACTION_MODE=mock` となっており、各サンプルの正解 JSON を再生します。パイプライン全体（検証 → マッチング → ポリシー → レビュー）が**LLM 依存ゼロ**で実行・テストでき、実 Ollama に切り替えるには環境変数を 1 つ変更するだけです。
+> FastAPI · Ledger Room UI（単一 HTML/CSS/JS）· SQLite · PyMuPDF · Tesseract OCR · Ollama (live or mock) · pytest
 
 ## デモ
 
-同梱アプリ（FastAPI + Streamlit レビュアー）を実際に動かしたスクリーンショットです。サイドバーで API アドレスとレビュアー名を設定します — 承認者名は*誰が何を承認したか*が監査記録の一部になるため、アクションボタンのゲートになっています。
+同梱の **DocFlow Ledger Room** UI（`ui/index.html`）のスクリーンショットです。API と同じ FastAPI アプリが `/` で配信します — プラム色のサイドバーに Review inbox / All invoices / Upload invoice、KPI ストリップ、クリックできる請求書台帳、根拠優先のケースファイルを備えています。承認・却下の前にサイドバーでレビュアー名を入力してください。Upload ダイアログから同梱サンプル PDF をワンクリックで再生できます。
 
-**All Invoices** — 全シナリオの最終ステータスを一望：approved（d1, d4, d10）、rejected（d2, d8）、auto-approved（d9 — 収納箱に入ることすらなし）、info-requested（d5）、finance-parked（d7）：
+**概要** — Review inbox のランディングページ（KPI ストリップと空状態）：
 
-![All Invoices page with per-invoice statuses](docs/screenshots/ui_allinvoices.png)
+![DocFlow Ledger Room 概要](docs/screenshots/00_overview.png)
 
-**判断バナー + ワークフローストリップ** — 請求書 d2（請求 150、PO は 100）では、発火したルール、根拠リスト、監査イベントから描画された 2 本のストリップを確認できます：🤖 ロボットのステップはすべて緑、🧍 人間のループは **rejected** で終了：
+**All invoices** — 全シナリオの最終ステータスを 1 つの台帳で確認、ステータス絞り込みチップ付き：
 
-![Quantity-mismatch decision banner with workflow strips](docs/screenshots/ui_review_banner.png)
+![All invoices 台帳](docs/screenshots/ui_allinvoices.png)
 
-**証拠ファーストのレビュー** — レビュアーが生 PDF を読んで推測することはありません：片側にドキュメントと抽出フィールド、もう片側に 9 件すべての検証チェックとマッチングレポート：
+**判断スタンプ + ワークフローストリップ** — 請求書 d2（請求 150、PO は 100）でポリシー判断 `EXCEPTION · R004-mismatch`、理由、パイプライン/人間ループのストリップを表示：
 
-![Evidence panel: document, extracted fields, validation checks](docs/screenshots/ui_review_evidence.png)
+![数量不一致のケースファイル](docs/screenshots/ui_review_banner.png)
 
-**請求書 vs PO — 明細単位** — 不一致の正確な箇所を並べて表示：Product A 🚨 150 vs 100、Product B ✅ 150 vs 150：
+**根拠ファーストのケースファイル** — 原本プレビュー、フィールドごとの信頼度付き抽出結果、検証・マッチングチェック：
 
-![Per-line invoice vs PO comparison table](docs/screenshots/ui_review_mismatch_table.png)
+![抽出フィールドとチェックの証拠パネル](docs/screenshots/ui_review_evidence.png)
 
-**PO が見つからない例外（d5）の人間ループ** — 実際の PO 番号が届くまで、ストリップは *info_requested* で停止します：
+**請求書 vs PO — 明細単位** — 不一致箇所を並べて表示：Product A は 150 vs 100、Product B は一致：
 
-![Missing-PO exception parked at info_requested](docs/screenshots/ui_review_missing_po_banner.png)
+![請求書 vs PO の明細比較テーブル](docs/screenshots/ui_review_mismatch_table.png)
 
-- **例外収納箱（Exception inbox）**には人間の対応待ちの請求書だけが表示されます — 安全な少額請求書は決して現れません
-- **監査タイムライン**エクスパンダー：ステージごとにタイムスタンプ付きイベントを 1 件記録し、数か月後でも再生可能
+**PO が見つからない例外（d5）** — ポリシー判断 `EXCEPTION · R003-missing-po` でレビュー待ち。アクションカードから Request info を実行：
 
-**完全ガイド：** [`userguide.html`](./userguide.html) — 4 タブ構成のウォークスルー（ピッチ、非技術者向け、技術者向け、用語集）。**シナリオのウォークスルー：** [`demo_script.md`](./demo_script.md)。段階的なテストマトリクス：[`howtotest.md`](./howtotest.md)。
+![PO が見つからない例外の詳細](docs/screenshots/ui_review_missing_po_banner.png)
+
+**重複ブロック（d3）** — R001 が重複請求書を登録前に却下し、アップロードダイアログに結果だけを表示：
+
+![アップロードダイアログで却下された重複請求書](docs/screenshots/ui_duplicate_blocked.png)
+
+- **Review inbox** には人間の対応待ちの例外だけが表示されます — 安全な少額請求書は現れません
+- **Upload invoice** モーダルは任意の PDF を受け付け、同梱サンプルをワンクリックで再生できます
+- **監査証跡** はステージごとにタイムスタンプ付きイベントを 1 件表示し、ペイロードを展開可能。数か月後でも再生できます
+
+**完全ガイド：** [`userguide.html`](./userguide.html) — 新しい UI のスクリーンショット付き 4 タブ構成ウォークスルー（ピッチ、非技術者向け、技術者向け、用語集）。**シナリオのウォークスルー：** [`demo_script.md`](./demo_script.md)。段階的なテストマトリクス：[`howtotest.md`](./howtotest.md)。
 
 ## サンプルドキュメント（data/invoices/、10 シナリオ）
 
@@ -148,11 +73,12 @@ copy .env.example .env    # then paste your Ollama key (or keep EXTRACTION_MODE=
 # eval harness: 10 scenarios through the real pipeline → evaluation/report.md + results.json
 .venv/Scripts/python.exe -m evaluation.run_eval
 
-# API (terminal 1) — seed the DB first if data/docflow.db is missing
+# API + Ledger Room UI（単一サーバー）— data/docflow.db が無い場合は先にシード
 .venv/Scripts/python.exe -c "import app.db; app.db.seed('data/docflow.db')"
 .venv/Scripts/python.exe -m uvicorn app.api.main:app --port 8000
+#    → http://localhost:8000 を開く · サイドバーでレビュアー名を入力
 
-# reviewer UI (terminal 2)
+# 旧 Streamlit レビュアー（任意・別ターミナル）
 .venv/Scripts/python.exe -m streamlit run ui/reviewer.py
 
 # tests
@@ -196,7 +122,7 @@ copy .env.example .env    # then paste your Ollama key (or keep EXTRACTION_MODE=
 
 ```text
 app/           ingest, extraction, validation, matching, policy, workflow, audit, api
-ui/            Streamlit reviewer (thin API client, zero DB access)
+ui/            Ledger Room UI（index.html、/ で配信）+ 旧 Streamlit reviewer.py（任意）
 data/          sample invoices + ground truth (DB & uploads are gitignored, created at runtime)
 evaluation/    6-level eval harness → report.md + results.json
 tests/         pytest per phase (conftest regenerates samples)

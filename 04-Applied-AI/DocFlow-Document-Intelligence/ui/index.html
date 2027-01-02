@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DocFlow — Invoice Control Room</title>
+<meta name="theme-color" content="#2b1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1420'/%3E%3Cpath d='M9 7h10l4 4v14H9z' fill='none' stroke='%23c8963e' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 15h7M12 19h7M12 23h4' stroke='%23c8963e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2ede4; --paper:#fffdf8; --ink:#211a20; --soft:#6d6170; --muted:#938797;
+  --plum:#2b1420; --plum-2:#3c1d2c; --line:#dcd1c3; --line-2:#ebe2d7;
+  --gold:#c8963e; --gold-soft:#fbf2df; --copper:#b4532a; --copper-dark:#8f3e1d;
+  --green:#1d7a5a; --green-soft:#e9f6f0; --red:#b3263a; --red-soft:#fbeef0;
+  --amber:#9a5b05; --amber-soft:#fdf3e2; --blue:#2c4a8a; --blue-soft:#edf1fa;
+  --serif:'Newsreader',Georgia,serif; --sans:'Inter','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:repeating-linear-gradient(0deg,transparent 0 35px,rgba(108,80,50,.045) 35px 36px);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Sidebar */
+.app{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:244px;background:var(--plum);color:#f5ede4;display:flex;flex-direction:column;padding:22px 16px 16px;z-index:20;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;padding:0 4px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:15px}
+.seal{width:42px;height:42px;border-radius:10px;background:var(--gold);color:var(--plum);display:grid;place-items:center;flex:none;font:700 17px var(--serif);box-shadow:inset 0 -3px 0 rgba(43,20,32,.18)}
+.brand-txt{display:flex;flex-direction:column;line-height:1.14}
+.brand-txt b{font:600 22px var(--serif);letter-spacing:-.01em}
+.brand-txt span{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:#c9a889}
+.nav-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#9f7f90;padding:0 8px;margin:4px 0 7px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:9px;border:1px solid transparent;background:transparent;color:#e9dbe4;border-radius:9px;padding:9px 10px;text-align:left;font-size:13px;font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.nav button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.08)}
+.nav button.active{background:var(--gold);color:var(--plum);font-weight:700}
+.nav button.active svg{opacity:1}
+.nav .count{margin-left:auto;font-family:var(--mono);font-size:10px;background:rgba(255,255,255,.14);border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
+.nav button.active .count{background:rgba(43,20,32,.15)}
+.side-box{margin-top:18px;padding:12px 12px 11px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.045)}
+.side-box label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#c9a889;margin-bottom:6px}
+.side-box input{width:100%;height:36px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(0,0,0,.18);color:#fff6ef;padding:0 10px;font-size:12.5px;outline:none}
+.side-box input::placeholder{color:#a98b9d}
+.side-box input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,150,62,.25)}
+.side-box p{margin:7px 0 0;font-size:10.8px;line-height:1.45;color:#b79dab}
+.side-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#c2aab6;display:flex;flex-direction:column;gap:8px}
+.health{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.04em}
+.health i{width:7px;height:7px;border-radius:50%;background:#7bd8aa;display:inline-block}
+.health.down i{background:#ff7b8c}
+.side-foot a{color:var(--gold);text-decoration:none}
+.side-foot a:hover{text-decoration:underline}
+
+/* Main */
+.main{margin-left:244px;padding:24px 30px 44px;max-width:1540px}
+.page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.page-head .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--copper);margin-bottom:4px}
+.page-head h1{font:600 clamp(28px,3vw,38px)/1.05 var(--serif);letter-spacing:-.015em;margin:0;color:var(--plum)}
+.page-head p{margin:5px 0 0;color:var(--soft);font-size:13px;max-width:68ch}
+.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;font-size:12.5px;padding:9px 13px;text-decoration:none;transition:background .14s,border-color .14s,transform .08s}
+.btn:hover{border-color:var(--plum);background:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff;box-shadow:2px 2px 0 var(--plum)}
+.btn.primary:hover{background:var(--copper-dark);border-color:var(--copper-dark)}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:#d9a3aa;color:var(--red);background:var(--red-soft)}
+.btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:11px 13px 10px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.kpi.red::before{background:var(--red)} .kpi.amber::before{background:var(--gold)} .kpi.green::before{background:var(--green)} .kpi.blue::before{background:var(--blue)}
+.kpi label{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
+.kpi b{display:block;font:600 26px/1.1 var(--serif);color:var(--plum);margin-top:3px}
+.kpi span{font-size:11px;color:var(--muted)}
+
+.view-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--soft)}
+.chip:hover{border-color:var(--copper);color:var(--copper)}
+.chip.active{background:var(--plum);border-color:var(--plum);color:#fff5ec}
+.record-count{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.list-card{padding:4px 0}
+.ex-row{display:flex;align-items:center;gap:13px;padding:12px 15px;border-bottom:1px solid var(--line-2);cursor:pointer;transition:background .12s}
+.ex-row:last-child{border-bottom:none}
+.ex-row:hover{background:#fbf5ec}
+.ex-sev{width:4px;align-self:stretch;border-radius:3px;background:var(--red);flex:none}
+.ex-main{min-width:0;flex:1}
+.ex-id{font-family:var(--mono);font-size:11px;color:var(--copper);font-weight:600}
+.ex-title{font:600 17px/1.25 var(--serif);margin:1px 0 2px;color:var(--plum)}
+.ex-reason{font-size:12.3px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ex-meta{text-align:right;flex:none}
+.ex-amt{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--ink)}
+.ex-arrow{color:var(--muted);font-size:18px;flex:none;margin-left:2px}
+
+.empty{background:var(--paper);border:1px dashed #cdbfae;border-radius:12px;padding:36px 24px;text-align:center;color:var(--soft)}
+.empty .empty-ico{width:56px;height:56px;border-radius:14px;background:var(--gold-soft);color:var(--copper);display:grid;place-items:center;margin:0 auto 10px}
+.empty .empty-ico svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.empty h3{font:600 21px var(--serif);color:var(--plum);margin:0 0 4px}
+.empty p{font-size:12.8px;max-width:48ch;margin:0 auto 13px}
+
+.table-wrap{overflow-x:auto}
+table.ledger{width:100%;border-collapse:collapse;font-size:12.8px}
+table.ledger th{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);background:#faf5ee;white-space:nowrap}
+table.ledger td{padding:10px 13px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+table.ledger tr:last-child td{border-bottom:none}
+table.ledger tbody tr{cursor:pointer;transition:background .12s}
+table.ledger tbody tr:hover{background:#fbf5ec}
+.mono{font-family:var(--mono);font-size:11.5px}
+.num{text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid transparent;white-space:nowrap}
+.tag.green{background:var(--green-soft);color:var(--green);border-color:#b7dfd0}
+.tag.red{background:var(--red-soft);color:var(--red);border-color:#e7b8c0}
+.tag.amber{background:var(--amber-soft);color:var(--amber);border-color:#e8cda0}
+.tag.blue{background:var(--blue-soft);color:var(--blue);border-color:#c3cfe8}
+.tag.gray{background:#f1ede7;color:var(--soft);border-color:#ddd4c9}
+
+/* Detail */
+.crumbs{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.back{border:none;background:none;padding:0;color:var(--copper);font-weight:600;font-size:12.5px}
+.back:hover{text-decoration:underline}
+.crumb-sep{color:var(--muted);font-family:var(--mono);font-size:11px}
+.crumb-id{font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+
+.decision-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:17px 18px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;position:relative;overflow:hidden}
+.decision-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+.decision-main{min-width:0;flex:1}
+.inv-title{font:600 28px/1.1 var(--serif);color:var(--plum);margin:0 0 5px;letter-spacing:-.01em}
+.inv-sub{display:flex;flex-wrap:wrap;gap:7px 11px;align-items:center;font-size:12px;color:var(--soft)}
+.inv-sub b{color:var(--ink)}
+.reason-list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.reason-list li{font-size:12.5px;color:#463a43;padding-left:16px;position:relative}
+.reason-list li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--copper)}
+.stamp{flex:none;border:2px solid currentColor;border-radius:9px;padding:8px 14px 7px;text-align:center;transform:rotate(-2deg);font-family:var(--mono);letter-spacing:.08em;background:rgba(255,255,255,.55);min-width:152px}
+.stamp small{display:block;font-size:8.5px;letter-spacing:.16em;opacity:.75;margin-bottom:2px}
+.stamp b{display:block;font-size:14px;line-height:1.2}
+.stamp.green{color:var(--green)} .stamp.red{color:var(--red)} .stamp.amber{color:var(--amber)} .stamp.blue{color:var(--blue)} .stamp.gray{color:var(--soft)}
+.stamp .rule{display:block;font-size:9px;letter-spacing:.03em;margin-top:2px;opacity:.85}
+
+.strip-card{padding:12px 15px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.strip-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.strip-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:74px;flex:none}
+.wf-pill{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.02em;padding:4px 8px;border-radius:6px;border:1px solid transparent;white-space:nowrap}
+.wf-pill.done{background:var(--green-soft);border-color:#b7dfd0;color:var(--green)}
+.wf-pill.active{background:var(--gold-soft);border-color:#e4c78f;color:var(--amber)}
+.wf-pill.fail{background:var(--red-soft);border-color:#e7b8c0;color:var(--red)}
+.wf-pill.pending{background:#f2ede6;border-color:#e2d8ca;color:var(--muted)}
+.wf-arrow{color:#b6a696;font-size:12px}
+
+.evidence-grid{display:grid;grid-template-columns:minmax(310px, 0.82fr) minmax(0, 1.18fr);gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{padding:15px 16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.panel-title{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+.panel-sub{font-size:11px;color:var(--muted)}
+.doc-frame{background:#e8dfd2;border:1px solid var(--line);border-radius:9px;overflow:hidden;min-height:240px;display:grid;place-items:center}
+.doc-frame img{display:block;width:100%;height:auto}
+.doc-fallback{font-size:12px;color:var(--soft);padding:28px 18px;text-align:center}
+.doc-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--muted)}
+.doc-actions a{color:var(--copper);font-weight:600;text-decoration:none}
+.doc-actions a:hover{text-decoration:underline}
+
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.field{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed var(--line-2);font-size:12px;min-width:0}
+.field span:first-child{color:var(--soft);flex:none}
+.field b{font-family:var(--mono);font-size:11px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.conf{font-family:var(--mono);font-size:9px;padding:1px 5px;border-radius:4px;margin-left:4px;white-space:nowrap}
+.conf.hi{background:var(--green-soft);color:var(--green)}
+.conf.mid{background:var(--amber-soft);color:var(--amber)}
+.conf.lo{background:var(--red-soft);color:var(--red)}
+.subpanel-title{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:13px 0 6px;padding-top:10px;border-top:1px dashed var(--line)}
+table.mini{width:100%;border-collapse:collapse;font-size:11.5px}
+table.mini th{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);background:#faf5ee;white-space:nowrap}
+table.mini td{padding:5px 6px;border-bottom:1px solid var(--line-2);vertical-align:top}
+table.mini tr:last-child td{border-bottom:none}
+table.mini td.r, table.mini th.r{text-align:right;font-family:var(--mono)}
+.checks{display:flex;flex-direction:column;gap:4px}
+.check{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line-2);font-size:12px}
+.check:last-child{border-bottom:none}
+.check .tag{flex:none;min-width:62px;justify-content:center}
+.check b{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.check span{color:var(--soft);font-size:11.8px;overflow-wrap:anywhere}
+.exc-item{background:var(--red-soft);border:1px solid #e7b8c0;border-radius:8px;padding:8px 10px;font-size:11.8px;color:#7e1a29;margin-bottom:6px}
+.exc-item b{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.timeline{display:flex;flex-direction:column;gap:0}
+.ev{position:relative;padding:0 0 12px 16px;border-left:1.5px solid var(--line)}
+.ev:last-child{border-left-color:transparent;padding-bottom:0}
+.ev::before{content:"";position:absolute;left:-5px;top:3px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:1.5px solid var(--paper);box-shadow:0 0 0 1px var(--gold)}
+.ev-stage{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--plum);letter-spacing:.02em}
+.ev-time{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-left:7px}
+.ev details{margin-top:2px}
+.ev summary{font-size:10.5px;color:var(--soft);cursor:pointer}
+.ev pre{margin:4px 0 0;background:#f7f1e8;border:1px solid var(--line-2);border-radius:6px;padding:7px 8px;font-family:var(--mono);font-size:10px;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:170px;overflow:auto}
+.review-hist{font-size:11.8px;color:var(--soft);margin:0;padding:0;list-style:none}
+.review-hist li{padding:4px 0;border-bottom:1px dashed var(--line-2)}
+.review-hist li:last-child{border-bottom:none}
+.review-hist b{color:var(--ink)}
+
+.act-card{padding:15px 16px;margin-top:14px}
+.act-card .reviewer-line{font-size:12px;color:var(--soft);margin-bottom:9px}
+.act-card .reviewer-line b{color:var(--plum)}
+.act-card textarea{width:100%;min-height:62px;border:1px solid var(--line);border-radius:8px;background:#fffdf9;padding:8px 10px;font-size:12.5px;resize:vertical;outline:none}
+.act-card textarea:focus{border-color:var(--copper);box-shadow:0 0 0 3px rgba(180,83,42,.12)}
+.act-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.act-btns .btn{flex:1 1 120px}
+.corrections{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
+.corrections label{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.corrections input{height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:#fffdf9;font-family:var(--mono);font-size:11.5px;outline:none}
+.corrections input:focus{border-color:var(--copper)}
+.corrections .corr-actions{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(32,17,25,.55);z-index:60;display:grid;place-items:center;padding:18px}
+.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--paper);border:1px solid var(--plum);border-radius:15px;box-shadow:0 24px 60px rgba(24,10,16,.35)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line-2)}
+.modal-head h2{font:600 25px/1.1 var(--serif);color:var(--plum);margin:0}
+.modal-head p{margin:4px 0 0;font-size:12px;color:var(--soft)}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;color:var(--soft);font-size:14px;flex:none}
+.icon-btn:hover{border-color:var(--plum);color:var(--plum)}
+.modal-body{padding:15px 18px 18px}
+.drop{border:1.5px dashed #cdbdab;border-radius:11px;padding:18px 14px;text-align:center;background:#faf5ed}
+.drop p{margin:0 0 9px;font-size:12.5px;color:var(--soft)}
+.drop input[type=file]{font-size:11.5px;max-width:100%}
+.sample-title{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--soft);margin:16px 0 8px}
+.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sample-btn{text-align:left;border:1px solid var(--line);background:#fffdf9;border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
+.sample-btn:hover{border-color:var(--copper);background:#fdf6ee}
+.sample-btn b{font-family:var(--mono);font-size:11px;color:var(--plum)}
+.sample-btn span{font-size:10.5px;color:var(--soft)}
+.sample-btn:disabled{opacity:.55;cursor:wait}
+.upload-status{margin-top:12px;font-size:12px;border-radius:8px;padding:9px 11px;background:var(--blue-soft);color:var(--blue);border:1px solid #c3cfe8}
+.upload-status.err{background:var(--red-soft);color:var(--red);border-color:#e7b8c0}
+.upload-status.ok{background:var(--green-soft);color:var(--green);border-color:#b7dfd0}
+
+.toasts{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:var(--plum);color:#fff4ea;border-left:4px solid var(--gold);border-radius:8px;padding:10px 13px;font-size:12.5px;box-shadow:0 10px 30px rgba(24,10,16,.28);animation:toastIn .2s ease}
+.toast.err{border-left-color:#ff8194}
+.toast.ok{border-left-color:#6fd5a9}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .6s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{opacity:.6;pointer-events:none}
+
+@media(max-width:1080px){
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .evidence-grid{grid-template-columns:1fr}
+  .doc-frame{max-height:520px;overflow:hidden}
+}
+@media(max-width:900px){
+  .sidebar{position:static;width:auto;padding:14px 16px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px;overflow:visible}
+  .brand{padding:0;border:none;margin:0}
+  .brand-txt b{font-size:19px} .brand-txt span{display:none}
+  .nav-label{display:none}
+  .nav{flex-direction:row;flex-wrap:wrap;width:100%;order:3;padding-top:4px}
+  .nav button{padding:7px 9px;font-size:12px}
+  .side-box{margin:0 0 0 auto;padding:0;border:none;background:none;display:flex;align-items:center;gap:8px}
+  .side-box label,.side-box p{display:none}
+  .side-box input{width:150px;height:32px}
+  .side-foot{margin:0;padding:0;border:none;flex-direction:row;align-items:center;width:100%;order:4}
+  .main{margin-left:0;padding:18px 16px 34px}
+  .corrections{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .field-grid{grid-template-columns:1fr}
+  .sample-grid{grid-template-columns:1fr}
+  .decision-card{padding:14px}
+  .stamp{transform:none}
+  .head-actions{margin-left:0;width:100%}
+  .ex-row{flex-wrap:wrap}
+  .ex-meta{text-align:left;display:flex;gap:10px;align-items:center;width:100%;padding-left:17px}
+  .ex-arrow{display:none}
+  .act-btns .btn{flex:1 1 100%}
+  .corrections{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#" onclick="event.preventDefault();showView('inbox')">
+      <span class="seal" aria-hidden="true">DF</span>
+      <span class="brand-txt"><b>DocFlow</b><span>Ledger Room</span></span>
+    </a>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Views">
+      <button type="button" data-view="inbox" id="nav-inbox" class="active">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>
+        Review inbox <span class="count" id="cnt-inbox">0</span>
+      </button>
+      <button type="button" data-view="invoices" id="nav-invoices">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg>
+        All invoices <span class="count" id="cnt-invoices">0</span>
+      </button>
+      <button type="button" id="nav-upload">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>
+        Upload invoice
+      </button>
+    </nav>
+
+    <div class="side-box">
+      <label for="reviewerName">Reviewer name (audit)</label>
+      <input id="reviewerName" type="text" placeholder="e.g. Priya S." autocomplete="name" maxlength="60" />
+      <p>Your name is recorded on every approve, reject, info request or correction.</p>
+    </div>
+
+    <div class="side-foot">
+      <span class="health" id="healthPill"><i></i><span id="healthText">Checking API…</span></span>
+      <span><a href="https://rajmohan.online/">&larr; rajmohan.online</a></span>
+      <span>AI reads · code verifies · humans decide</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow" id="pageEyebrow">Invoice control room</div>
+        <h1 id="pageTitle">Review inbox</h1>
+        <p id="pageSub">Only the exceptions that need a human appear here. Open one to see the document, extracted fields, checks, policy reasons and audit trail side by side.</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn ghost" id="refreshBtn" title="Refresh invoices and inbox">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg> Refresh
+        </button>
+        <button type="button" class="btn primary" id="uploadBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg> Upload invoice
+        </button>
+      </div>
+    </div>
+
+    <section class="kpis" id="kpis" aria-label="Summary">
+      <div class="kpi red"><label>Open exceptions</label><b id="kpi-exceptions">—</b><span>need a reviewer</span></div>
+      <div class="kpi amber"><label>In review</label><b id="kpi-review">—</b><span>parked for a decision</span></div>
+      <div class="kpi green"><label>Auto-approved</label><b id="kpi-auto">—</b><span>clean &amp; under limit</span></div>
+      <div class="kpi blue"><label>Approved</label><b id="kpi-approved">—</b><span>human-approved</span></div>
+      <div class="kpi red"><label>Rejected</label><b id="kpi-rejected">—</b><span>policy or reviewer</span></div>
+    </section>
+
+    <section id="view-inbox" class="view"></section>
+    <section id="view-invoices" class="view hidden"></section>
+    <section id="view-detail" class="view hidden"></section>
+  </main>
+</div>
+
+<!-- Upload modal -->
+<div class="overlay hidden" id="uploadOverlay" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="uploadTitle">Send an invoice through DocFlow</h2><p>Upload a PDF or replay a shipped sample — the pipeline runs extraction, validation, PO matching and policy.</p></div>
+      <button type="button" class="icon-btn" id="uploadClose" aria-label="Close upload dialog">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="drop">
+        <p>Choose a PDF invoice from your computer</p>
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf" />
+      </div>
+      <div class="sample-title">Or replay a sample invoice</div>
+      <div class="sample-grid" id="sampleGrid"></div>
+      <div class="upload-status hidden" id="uploadStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const STATE = { view: 'inbox', invoices: [], exceptions: [], detail: null, audit: null, currentId: null, returnView: 'inbox', filter: 'all', samples: [], busy: false };
+const SAMPLE_LABELS = {
+  d1_normal: ['Normal ¥850k invoice', 'PO-12345 · manager band'],
+  d2_qty_mismatch: ['Quantity mismatch', 'billed 150, PO says 100 → exception'],
+  d3_duplicate: ['Duplicate invoice', 'already recorded → rejected'],
+  d4_bank_change: ['Bank-account change', 'not in vendor master → human review'],
+  d5_missing_po: ['Missing PO', 'PO-99999 not found → exception'],
+  d6_low_confidence: ['Low-confidence scan', 'degraded read → human review'],
+  d7_high_value: ['High-value invoice', '¥1.2M → finance review'],
+  d8_currency_mismatch: ['Currency mismatch', 'USD invoice vs JPY PO → exception'],
+  d9_small: ['Small clean invoice', '¥60k, all green → auto-approve'],
+  d10_scanned: ['Image-only scan', 'OCR path → review']
+};
+const STATUS_TONE = { in_review: 'amber', info_requested: 'blue', auto_approved: 'green', approved: 'green', rejected: 'red', paid: 'gray', received: 'gray' };
+const STATUS_LABEL = { in_review: 'In review', info_requested: 'Info requested', auto_approved: 'Auto-approved', approved: 'Approved', rejected: 'Rejected', paid: 'Paid (seed)', received: 'Received' };
+const DECISION_TONE = { AUTO_APPROVE: 'green', REJECT: 'red', EXCEPTION: 'red', HUMAN_REVIEW: 'amber', MANAGER_REVIEW: 'blue', FINANCE_REVIEW: 'blue' };
+const CHECK_TONE = { PASS: 'green', MATCH: 'green', FAIL: 'red', HIGH_RISK: 'red', DUPLICATE: 'red', MISMATCH: 'red', NOT_FOUND: 'red', WARN: 'amber', SKIP: 'gray' };
+const PIPELINE = ['received', 'extracted', 'validated', 'matched', 'policy_decided'];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v, cur) => (cur || '') + ' ' + Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const fmtDate = (ts) => { if (!ts) return ''; const d = new Date(String(ts).replace(' ', 'T') + (String(ts).includes('Z') ? '' : 'Z')); return isNaN(d) ? ts : d.toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const confClass = (v) => v >= 0.9 ? 'hi' : v >= 0.6 ? 'mid' : 'lo';
+const pct = (v) => Math.round((Number(v) || 0) * 100) + '%';
+
+function toast(msg, tone) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (tone || '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const ct = r.headers.get('content-type') || '';
+  let data = null;
+  if (ct.includes('application/json')) data = await r.json().catch(() => null);
+  if (!r.ok) {
+    let msg = 'HTTP ' + r.status;
+    if (data && data.detail) msg = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+    else { const txt = await r.text().catch(() => ''); if (txt) msg = txt.slice(0, 240); }
+    const err = new Error(msg); err.status = r.status; throw err;
+  }
+  return data;
+}
+
+function reviewer() {
+  const el = $('reviewerName');
+  const val = (el.value || '').trim();
+  if (!val) { toast('Enter your reviewer name in the sidebar first.', 'err'); el.focus(); return ''; }
+  return val;
+}
+try {
+  const saved = localStorage.getItem('docflow.reviewer');
+  if (saved) $('reviewerName').value = saved;
+} catch (e) {}
+$('reviewerName').addEventListener('input', (e) => { try { localStorage.setItem('docflow.reviewer', e.target.value.trim()); } catch (err) {} });
+
+function setHeader(eyebrow, title, sub) {
+  $('pageEyebrow').textContent = eyebrow;
+  $('pageTitle').textContent = title;
+  $('pageSub').textContent = sub;
+}
+
+function renderKpis() {
+  const inv = STATE.invoices || [];
+  $('kpi-exceptions').textContent = STATE.exceptions.length;
+  $('kpi-review').textContent = inv.filter((r) => r.status === 'in_review' || r.status === 'info_requested').length;
+  $('kpi-auto').textContent = inv.filter((r) => r.status === 'auto_approved').length;
+  $('kpi-approved').textContent = inv.filter((r) => r.status === 'approved').length;
+  $('kpi-rejected').textContent = inv.filter((r) => r.status === 'rejected').length;
+  $('cnt-inbox').textContent = STATE.exceptions.length;
+  $('cnt-invoices').textContent = inv.length;
+}
+
+function showView(view) {
+  STATE.view = view;
+  ['inbox', 'invoices', 'detail'].forEach((v) => $('view-' + v).classList.toggle('hidden', v !== view));
+  document.querySelectorAll('.nav button[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+  if (view === 'inbox') { setHeader('Invoice control room', 'Review inbox', 'Only the exceptions that need a human appear here. Open one to see the document, extracted fields, checks, policy reasons and audit trail side by side.'); renderInbox(); }
+  if (view === 'invoices') { setHeader('Ledger', 'All invoices', 'Every invoice DocFlow has seen, with its deterministic decision and final status. Click a row to open the evidence.'); renderInvoices(); }
+  if (view !== 'detail' && location.hash.startsWith('#invoice=')) history.replaceState(null, '', location.pathname);
+}
+
+function renderInbox() {
+  const host = $('view-inbox');
+  const rows = STATE.exceptions || [];
+  let html = '<div class="view-head"><span class="mono" style="color:var(--soft)">Open exceptions waiting for a human decision</span><span class="record-count">' + rows.length + ' open</span></div>';
+  if (!rows.length) {
+    html += '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div><h3>Inbox zero</h3><p>No open exceptions. Upload an invoice or replay a sample to watch DocFlow decide.</p><button type="button" class="btn primary" onclick="openUpload()">Open upload &amp; samples</button></div>';
+  } else {
+    html += '<div class="card list-card">';
+    rows.forEach((r) => {
+      const stTone = STATUS_TONE[r.invoice_status] || 'amber';
+      html += `<div class="ex-row" role="button" tabindex="0" onclick="openDetail('${esc(r.invoice_id)}','inbox')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(r.invoice_id)}','inbox');}">
+        <span class="ex-sev" aria-hidden="true"></span>
+        <div class="ex-main">
+          <div class="ex-id">${esc(r.invoice_id)} &middot; exception #${esc(r.exception_id)}</div>
+          <div class="ex-title">${esc(r.type.replace(/_/g, ' '))}</div>
+          <div class="ex-reason">${esc(r.reason)}</div>
+        </div>
+        <div class="ex-meta">
+          <div class="ex-amt">${esc(money(r.total, r.currency))}</div>
+          <div style="margin-top:3px"><span class="tag ${stTone}">${esc(STATUS_LABEL[r.invoice_status] || r.invoice_status || '—')}</span><span class="tag red" style="margin-left:4px">${esc(r.severity || 'high')}</span></div>
+          <div class="mono" style="color:var(--muted);font-size:10px;margin-top:3px">${esc(fmtDate(r.created_at))}</div>
+        </div>
+        <span class="ex-arrow" aria-hidden="true">&rsaquo;</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  host.innerHTML = html;
+}
+
+function renderInvoices() {
+  const host = $('view-invoices');
+  const filters = ['all', 'in_review', 'info_requested', 'auto_approved', 'approved', 'rejected'];
+  const rows = (STATE.invoices || []).filter((r) => STATE.filter === 'all' || r.status === STATE.filter);
+  let html = '<div class="view-head"><div class="chips" role="group" aria-label="Filter invoices by status">'
+    + filters.map((f) => `<button type="button" class="chip ${STATE.filter === f ? 'active' : ''}" onclick="setFilter('${f}')">${f === 'all' ? 'All invoices' : esc(STATUS_LABEL[f] || f)}</button>`).join('')
+    + '</div><span class="record-count">' + rows.length + ' shown</span></div>';
+  if (!rows.length) {
+    html += '<div class="empty"><div class="empty-ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg></div><h3>No invoices in this view</h3><p>Try another status filter or upload a sample invoice.</p><button type="button" class="btn primary" onclick="openUpload()">Upload invoice</button></div>';
+  } else {
+    html += '<div class="card table-wrap"><table class="ledger"><thead><tr><th>Invoice</th><th>Invoice no.</th><th>Vendor</th><th class="r" style="text-align:right">Total</th><th>Status</th><th></th></tr></thead><tbody>'
+      + rows.map((r) => `<tr onclick="openDetail('${esc(r.invoice_id)}','invoices')" tabindex="0" onkeydown="if(event.key==='Enter'){openDetail('${esc(r.invoice_id)}','invoices');}">
+          <td class="mono" style="color:var(--copper);font-weight:600">${esc(r.invoice_id)}</td>
+          <td>${esc(r.invoice_number || '—')}</td>
+          <td>${esc(r.vendor_id || '—')}</td>
+          <td class="num">${esc(money(r.total, r.currency))}</td>
+          <td><span class="tag ${STATUS_TONE[r.status] || 'gray'}">${esc(STATUS_LABEL[r.status] || r.status)}</span></td>
+          <td style="text-align:right;color:var(--muted)">&rsaquo;</td>
+        </tr>`).join('')
+      + '</tbody></table></div>';
+  }
+  host.innerHTML = html;
+}
+
+function setFilter(f) { STATE.filter = f; renderInvoices(); }
+
+function stageTone(stage, status) {
+  if (['ingest_failed', 'duplicate_blocked', 'rejected'].includes(stage)) return 'fail';
+  if (['approved', 'auto_approved', 'resolved'].includes(stage)) return 'done';
+  if (stage === 'review') return 'done';
+  const last = status;
+  if (stage === last && ['in_review', 'info_requested'].includes(stage)) return 'active';
+  if (stage === 'in_review' || stage === 'info_requested') return 'active';
+  return 'done';
+}
+
+function renderWorkflow(d, events) {
+  const seen = [];
+  (events || []).forEach((e) => { if (!seen.includes(e.stage)) seen.push(e.stage); });
+  const stageMap = {
+    received: 'Received', extracted: 'AI extracted', validated: 'Validated', matched: 'PO matched',
+    policy_decided: 'Policy decided', auto_approved: 'Auto-approved', rejected: 'Rejected',
+    in_review: 'In review', info_requested: 'Info requested', approved: 'Approved', review: 'Reviewer action',
+    duplicate_blocked: 'Duplicate blocked', ingest_failed: 'Ingest failed'
+  };
+  const pipeline = ['received', 'extracted', 'validated', 'matched', 'policy_decided'];
+  let html = '<div class="card strip-card"><div class="strip-row"><span class="strip-label">Pipeline</span>';
+  let prevDone = true;
+  pipeline.forEach((s, i) => {
+    const has = seen.includes(s);
+    const cls = has ? 'done' : (prevDone ? 'pending' : 'pending');
+    if (i) html += '<span class="wf-arrow">&rarr;</span>';
+    html += `<span class="wf-pill ${cls}" title="${esc(stageMap[s] || s)}">${has ? '&#10003; ' : ''}${esc(stageMap[s] || s)}</span>`;
+    if (!has) prevDone = false;
+  });
+  const terminalStage = seen.find((s) => !pipeline.includes(s) && s !== 'review' && s !== 'duplicate_blocked' && s !== 'ingest_failed');
+  if (terminalStage) html += '<span class="wf-arrow">&rarr;</span><span class="wf-pill ' + stageTone(terminalStage, d.status) + '">' + esc(stageMap[terminalStage] || terminalStage.replace(/_/g, ' ')) + '</span>';
+  if (seen.includes('duplicate_blocked')) html += '<span class="wf-arrow">&rarr;</span><span class="wf-pill fail">Duplicate blocked</span>';
+  html += '</div>';
+  if (seen.includes('in_review') || d.status === 'approved' || d.status === 'rejected' || d.status === 'info_requested') {
+    html += '<div class="strip-row"><span class="strip-label">Human loop</span>';
+    const steps = [['in_review', 'Human review'], ['review', 'Reviewer action']];
+    steps.forEach(([s, label], i) => {
+      if (i) html += '<span class="wf-arrow">&rarr;</span>';
+      let cls = seen.includes(s) ? 'done' : 'pending';
+      if (s === 'review' && !seen.includes('review') && ['in_review', 'info_requested'].includes(d.status)) cls = 'active';
+      html += `<span class="wf-pill ${cls}">${cls === 'done' ? '&#10003; ' : ''}${label}</span>`;
+    });
+    html += '<span class="wf-arrow">&rarr;</span><span class="wf-pill ' + stageTone(d.status, d.status) + '">' + esc(STATUS_LABEL[d.status] || d.status) + '</span></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderConf(val) {
+  if (val == null) return '';
+  return `<span class="conf ${confClass(Number(val))}">${pct(val)}</span>`;
+}
+
+function renderChecks(list, title) {
+  if (!list || !list.length) return '';
+  return `<div class="subpanel-title">${esc(title)} &middot; ${list.length} checks</div><div class="checks">` + list.map((c) => {
+    const ton = CHECK_TONE[c.status] || 'gray';
+    return `<div class="check"><span class="tag ${ton}">${esc(c.status)}</span><b>${esc(c.name)}</b><span>${esc(c.detail)}</span></div>`;
+  }).join('') + '</div>';
+}
+
+function renderLineCompare(d) {
+  const ext = d.extraction || {};
+  const invLines = ext.line_items || [];
+  if (!invLines.length) return '';
+  const poLines = d.po_lines || {};
+  const lineMap = d.line_map || {};
+  const flags = (d.match || []).filter((c) => ['quantity', 'unit_price', 'line_mapping'].includes(c.name) && ['MISMATCH', 'NOT_FOUND'].includes(c.status));
+  const rows = invLines.map((li, i) => {
+    const po = poLines[String(lineMap[i])] || poLines[lineMap[i]];
+    const detail = flags.find((c) => String(c.detail).includes(li.description));
+    const bad = !!detail || !po;
+    return `<tr>
+      <td>${esc(li.description)}</td>
+      <td class="r">${esc(li.quantity)}</td><td class="r">${po ? esc(po.quantity) : '—'}</td>
+      <td class="r">${esc(li.unit_price)}</td><td class="r">${po ? esc(po.unit_price) : '—'}</td>
+      <td>${bad ? `<span class="tag red">${esc(detail ? detail.status : 'NO MATCH')}</span>` : '<span class="tag green">MATCH</span>'}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="subpanel-title">Invoice vs PO &middot; per line</div>
+    <div class="table-wrap"><table class="mini"><thead><tr><th>Invoice line</th><th class="r">Qty</th><th class="r">PO qty</th><th class="r">Inv price</th><th class="r">PO price</th><th>Flag</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderDetail() {
+  const d = STATE.detail;
+  const a = STATE.audit || {};
+  if (!d) return;
+  const host = $('view-detail');
+  const ext = d.extraction || {};
+  const fc = ext.field_confidence || {};
+  const stampTone = DECISION_TONE[d.decision] || 'gray';
+  const statusTone = STATUS_TONE[d.status] || 'gray';
+  const fields = [
+    ['Vendor', ext.vendor_name || '—', fc.vendor_name],
+    ['Vendor ID', ext.vendor_id || '—', fc.vendor_id],
+    ['Invoice no.', ext.invoice_number || '—', fc.invoice_number],
+    ['Invoice date', ext.invoice_date || '—', fc.invoice_date],
+    ['PO number', ext.po_number || '—', fc.po_number],
+    ['Currency', ext.currency || '—', fc.currency],
+    ['Subtotal', ext.subtotal != null ? money(ext.subtotal, ext.currency) : '—', fc.subtotal],
+    ['Tax', ext.tax != null ? money(ext.tax, ext.currency) : '—', fc.tax],
+    ['Total', ext.total_amount != null ? money(ext.total_amount, ext.currency) : '—', fc.total_amount],
+    ['Bank account', ext.bank_account || '—', fc.bank_account],
+    ['Doc quality', ext.quality || '—', null],
+    ['Extraction confidence', ext.confidence != null ? pct(ext.confidence) : '—', null]
+  ];
+  const lineRows = (ext.line_items || []).map((li) => `<tr><td>${esc(li.description)}</td><td class="r">${esc(li.quantity)}</td><td class="r">${esc(li.unit_price)}</td><td class="r">${esc(li.amount != null ? li.amount : (Number(li.quantity) * Number(li.unit_price)).toFixed(2))}</td></tr>`).join('');
+  const exceptionsHtml = (d.exceptions || []).map((e) => `<div class="exc-item"><b>${esc(e.type.replace(/_/g, ' '))}</b> &middot; ${esc(e.severity)} &middot; ${esc(e.status)}<br>${esc(e.reason)}</div>`).join('');
+  const reasons = (d.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('');
+  const events = a.events || [];
+  const timeline = events.map((e) => `<div class="ev"><span class="ev-stage">${esc(e.stage)}</span><span class="ev-time">${esc(fmtDate(e.timestamp))}</span>${e.payload ? `<details><summary>payload</summary><pre>${esc(JSON.stringify(e.payload, null, 2))}</pre></details>` : ''}</div>`).join('');
+  const hist = (d.review_actions || []).map((r) => `<li><b>${esc(r.reviewer)}</b> · ${esc(r.action)} · ${esc(fmtDate(r.timestamp))}${r.comments ? ' — ' + esc(r.comments) : ''}</li>`).join('');
+  const docHtml = d.document_path
+    ? `<div class="doc-frame"><img id="docPreview" src="/invoices/${encodeURIComponent(d.invoice_id)}/preview" alt="Preview of invoice ${esc(d.invoice_id)}" loading="lazy"></div>`
+    : `<div class="doc-frame"><div class="doc-fallback">No source PDF is attached to this record (seed fixture).<br>Upload the invoice PDF to see its preview.</div></div>`;
+  const stampRule = d.rule_id ? `<span class="rule">${esc(d.rule_id)}</span>` : '';
+
+  host.innerHTML = `
+    <div class="crumbs">
+      <button type="button" class="back" onclick="showView('${esc(STATE.returnView)}')">&larr; ${STATE.returnView === 'inbox' ? 'Review inbox' : 'All invoices'}</button>
+      <span class="crumb-sep">/</span><span class="crumb-id">${esc(d.invoice_id)}</span>
+    </div>
+    <div class="decision-card">
+      <div class="decision-main">
+        <div class="inv-title">${esc(d.invoice_id)}</div>
+        <div class="inv-sub">
+          <span><b>${esc(ext.vendor_name || ext.vendor_id || 'Unknown vendor')}</b></span>
+          <span>Invoice ${esc(ext.invoice_number || '—')}</span>
+          <span>PO ${esc(ext.po_number || '—')}</span>
+          <span class="mono">${esc(money(ext.total_amount, ext.currency))}</span>
+          <span class="tag ${statusTone}">${esc(STATUS_LABEL[d.status] || d.status)}</span>
+        </div>
+        ${reasons ? `<ul class="reason-list">${reasons}</ul>` : ''}
+      </div>
+      <div class="stamp ${stampTone}"><small>Policy decision</small><b>${esc((d.decision || '—').replace(/_/g, ' '))}</b>${stampRule}</div>
+    </div>
+    ${renderWorkflow(d, events)}
+    <div class="evidence-grid">
+      <div class="col">
+        <div class="card panel">
+          <div class="panel-head"><span class="panel-title">Original document</span><span class="panel-sub">page 1 preview</span></div>
+          ${docHtml}
+          <div class="doc-actions"><span>Extraction sees the redacted text; the PDF is the source of truth.</span>${d.document_path ? `<a href="/invoices/${encodeURIComponent(d.invoice_id)}/document" target="_blank" rel="noopener">Open full PDF &nearr;</a>` : ''}</div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><span class="panel-title">Audit trail</span><span class="panel-sub">${events.length} event${events.length === 1 ? '' : 's'}</span></div>
+          <div class="timeline">${timeline || '<span class="panel-sub">No audit events recorded.</span>'}</div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card panel">
+          <div class="panel-head"><span class="panel-title">Extracted fields</span><span class="panel-sub">confidence per field</span></div>
+          <div class="field-grid">${fields.map(([k, v, c]) => `<div class="field"><span>${esc(k)}</span><b>${esc(v)}${renderConf(c)}</b></div>`).join('')}</div>
+          ${lineRows ? `<div class="subpanel-title">Line items</div><div class="table-wrap"><table class="mini"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${lineRows}</tbody></table></div>` : ''}
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><span class="panel-title">Decision evidence</span><span class="panel-sub">deterministic checks</span></div>
+          ${exceptionsHtml}
+          ${renderChecks(d.validation, 'Validation')}
+          ${renderChecks(d.match, 'Matching')}
+          ${renderLineCompare(d)}
+        </div>
+        ${hist ? `<div class="card panel"><div class="panel-head"><span class="panel-title">Review history</span><span class="panel-sub">${(d.review_actions || []).length} action${(d.review_actions || []).length === 1 ? '' : 's'}</span></div><ul class="review-hist">${hist}</ul></div>` : ''}
+      </div>
+    </div>
+    <div class="card act-card">
+      <div class="reviewer-line">Acting as <b id="actingName">${esc(($('reviewerName').value || '').trim() || '— enter your name in the sidebar —')}</b></div>
+      <label for="reviewComments" class="panel-title" style="display:block;margin-bottom:4px">Reviewer comments</label>
+      <textarea id="reviewComments" placeholder="Optional note recorded in the audit trail…"></textarea>
+      <div class="act-btns">
+        <button type="button" class="btn primary" onclick="reviewAction('approve')">Approve</button>
+        <button type="button" class="btn danger" onclick="reviewAction('reject')">Reject</button>
+        <button type="button" class="btn" onclick="reviewAction('request_info')">Request info</button>
+        <button type="button" class="btn" onclick="toggleCorrections()">Correct &amp; resubmit</button>
+        <button type="button" class="btn ghost small" onclick="deleteRecord()" title="Remove this record so the same PDF can be re-uploaded">Delete record</button>
+      </div>
+      <div class="corrections hidden" id="corrections">
+        <label>Vendor ID<input data-corr="vendor_id" value="${esc(ext.vendor_id || '')}"></label>
+        <label>PO number<input data-corr="po_number" value="${esc(ext.po_number || '')}"></label>
+        <label>Currency<input data-corr="currency" value="${esc(ext.currency || '')}"></label>
+        <label>Invoice date<input data-corr="invoice_date" value="${esc(ext.invoice_date || '')}"></label>
+        <label>Total amount<input data-corr="total_amount" value="${esc(ext.total_amount != null ? ext.total_amount : '')}"></label>
+        <label>Bank account<input data-corr="bank_account" value="${esc(ext.bank_account || '')}"></label>
+        <div class="corr-actions"><button type="button" class="btn primary small" onclick="reviewAction('correct')">Submit corrections</button><span class="panel-sub">Corrected fields re-enter the pipeline from validation.</span></div>
+      </div>
+    </div>`;
+  const img = $('docPreview');
+  if (img) img.addEventListener('error', () => { img.parentElement.innerHTML = '<div class="doc-fallback">Preview unavailable for this PDF. Use “Open full PDF” to view the original.</div>'; });
+  $('reviewerName').addEventListener('input', syncActingName);
+}
+
+function syncActingName() {
+  const el = $('actingName');
+  if (el) el.textContent = ($('reviewerName').value || '').trim() || '— enter your name in the sidebar —';
+}
+
+function toggleCorrections() { $('corrections').classList.toggle('hidden'); }
+
+async function openDetail(iid, fromView) {
+  if (fromView) STATE.returnView = fromView;
+  STATE.currentId = iid;
+  try {
+    const [d, a] = await Promise.all([api('/invoices/' + encodeURIComponent(iid)), api('/invoices/' + encodeURIComponent(iid) + '/audit')]);
+    STATE.detail = d; STATE.audit = a;
+    STATE.view = 'detail';
+    ['inbox', 'invoices', 'detail'].forEach((v) => $('view-' + v).classList.toggle('hidden', v !== 'detail'));
+    document.querySelectorAll('.nav button[data-view]').forEach((b) => b.classList.remove('active'));
+    setHeader('Case file', 'Invoice ' + iid, 'Document, extracted fields, deterministic checks and policy decision — review the evidence before acting.');
+    renderDetail();
+    history.replaceState(null, '', '#invoice=' + encodeURIComponent(iid));
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  } catch (e) { toast('Could not load invoice: ' + e.message, 'err'); }
+}
+
+async function reviewAction(action) {
+  if (!STATE.currentId) return;
+  const who = reviewer();
+  if (!who) return;
+  const comments = ($('reviewComments') && $('reviewComments').value.trim()) || null;
+  const payload = { reviewer: who, action, comments };
+  if (action === 'correct') {
+    const ex = (STATE.detail && STATE.detail.extraction) || {};
+    const corrections = {};
+    document.querySelectorAll('#corrections [data-corr]').forEach((input) => {
+      const f = input.dataset.corr;
+      const next = input.value.trim();
+      const cur = ex[f] == null ? '' : String(ex[f]);
+      if (next !== cur && next !== '') corrections[f] = f === 'total_amount' ? Number(next) : next;
+    });
+    if (!Object.keys(corrections).length) { toast('Change at least one field before submitting corrections.', 'err'); return; }
+    payload.corrections = corrections;
+  }
+  try {
+    const out = await api('/invoices/' + encodeURIComponent(STATE.currentId) + '/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    toast(`${who} recorded ${action.replace('_', ' ')} — status now ${out.status}.`, action === 'reject' ? 'err' : 'ok');
+    await refreshLists();
+    await openDetail(STATE.currentId);
+  } catch (e) { toast('Action failed: ' + e.message, 'err'); }
+}
+
+async function deleteRecord() {
+  if (!STATE.currentId) return;
+  if (!confirm('Delete ' + STATE.currentId + ' and its audit trail so it can be re-uploaded?')) return;
+  try {
+    await api('/invoices/' + encodeURIComponent(STATE.currentId), { method: 'DELETE' });
+    toast('Deleted ' + STATE.currentId + ' — you can re-upload it now.', 'ok');
+    await refreshLists();
+    showView(STATE.returnView);
+  } catch (e) { toast('Delete failed: ' + e.message, 'err'); }
+}
+
+async function refreshLists() {
+  try {
+    const [inv, exc] = await Promise.all([api('/invoices'), api('/exceptions')]);
+    STATE.invoices = inv; STATE.exceptions = exc;
+    renderKpis();
+    if (STATE.view === 'inbox') renderInbox();
+    if (STATE.view === 'invoices') renderInvoices();
+  } catch (e) { toast('Could not refresh lists: ' + e.message, 'err'); }
+}
+
+async function checkHealth() {
+  try {
+    await api('/health');
+    $('healthPill').classList.remove('down');
+    $('healthText').textContent = 'API online';
+  } catch (e) {
+    $('healthPill').classList.add('down');
+    $('healthText').textContent = 'API offline';
+  }
+}
+
+/* ---------- Upload modal ---------- */
+async function openUpload() {
+  $('uploadOverlay').classList.remove('hidden');
+  $('uploadStatus').classList.add('hidden');
+  $('pdfFile').value = '';
+  if (!STATE.samples.length) {
+    try { STATE.samples = (await api('/samples')).map((s) => s.name); } catch (e) { STATE.samples = []; }
+  }
+  renderSamples();
+}
+function closeUpload() { $('uploadOverlay').classList.add('hidden'); }
+function renderSamples() {
+  const grid = $('sampleGrid');
+  const order = ['d2_qty_mismatch', 'd4_bank_change', 'd5_missing_po', 'd6_low_confidence', 'd7_high_value', 'd9_small', 'd3_duplicate', 'd1_normal', 'd8_currency_mismatch', 'd10_scanned'];
+  const names = order.filter((n) => STATE.samples.includes(n)).concat(STATE.samples.filter((n) => !order.includes(n)));
+  if (!names.length) { grid.innerHTML = '<span class="panel-sub">No sample PDFs found in data/invoices.</span>'; return; }
+  grid.innerHTML = names.map((n) => {
+    const lab = SAMPLE_LABELS[n] || [n.replace(/_/g, ' '), 'sample invoice'];
+    return `<button type="button" class="sample-btn" data-sample="${esc(n)}" onclick="uploadSample('${esc(n)}')"><b>${esc(lab[0])}</b><span>${esc(lab[1])}</span></button>`;
+  }).join('');
+}
+function setUploadStatus(msg, tone) {
+  const el = $('uploadStatus');
+  el.textContent = msg;
+  el.className = 'upload-status ' + (tone || '');
+  el.classList.remove('hidden');
+}
+function setUploadBusy(b) {
+  $('pdfFile').disabled = b;
+  document.querySelectorAll('.sample-btn').forEach((btn) => { btn.disabled = b; });
+}
+async function uploadSample(name) {
+  if (STATE.busy) return;
+  try {
+    setUploadBusy(true);
+    setUploadStatus(`Running pipeline on ${name}.pdf…`, '');
+    const pdf = await fetch('/samples/' + encodeURIComponent(name)).then((r) => { if (!r.ok) throw new Error('sample fetch failed'); return r.blob(); });
+    const file = new File([pdf], name + '.pdf', { type: 'application/pdf' });
+    await uploadFile(file);
+  } catch (e) {
+    setUploadBusy(false);
+    setUploadStatus('Sample upload failed: ' + e.message, 'err');
+  }
+}
+async function uploadFile(file) {
+  if (!file) return;
+  if (STATE.busy) return;
+  STATE.busy = true; setUploadBusy(true);
+  setUploadStatus('Uploading ' + file.name + ' and running the pipeline…', '');
+  const fd = new FormData();
+  fd.append('file', file, file.name);
+  try {
+    const out = await api('/invoices/upload', { method: 'POST', body: fd });
+    setUploadStatus(`${out.invoice_id}: ${out.decision} — ${out.status}${out.rule_id ? ' (' + out.rule_id + ')' : ''}`, out.decision === 'REJECT' ? 'err' : 'ok');
+    toast(`${out.invoice_id} → ${out.decision} (${out.status})`, out.decision === 'REJECT' ? 'err' : 'ok');
+    await refreshLists();
+    if (out.status !== 'rejected' || out.invoice_id !== 'd3_duplicate') {
+      try { await openDetail(out.invoice_id, STATE.view === 'invoices' ? 'invoices' : STATE.view === 'inbox' ? 'inbox' : 'invoices'); closeUpload(); } catch (e) { /* duplicate/non-stored result stays on modal */ }
+    }
+  } catch (e) {
+    setUploadStatus('Upload failed: ' + e.message, 'err');
+    toast('Upload failed: ' + e.message, 'err');
+  } finally {
+    STATE.busy = false; setUploadBusy(false);
+  }
+}
+
+$('pdfFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) uploadFile(f); });
+$('uploadClose').addEventListener('click', closeUpload);
+$('uploadOverlay').addEventListener('click', (e) => { if (e.target === $('uploadOverlay')) closeUpload(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('uploadOverlay').classList.contains('hidden')) closeUpload(); });
+document.querySelectorAll('.nav button[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+$('nav-upload').addEventListener('click', openUpload);
+$('uploadBtn').addEventListener('click', openUpload);
+$('refreshBtn').addEventListener('click', async () => { await checkHealth(); await refreshLists(); if (STATE.view === 'detail' && STATE.currentId) await openDetail(STATE.currentId); toast('Refreshed.'); });
+
+(async function init() {
+  await checkHealth();
+  await refreshLists();
+  const hash = location.hash.match(/^#invoice=(.+)$/);
+  showView('inbox');
+  if (hash) openDetail(decodeURIComponent(hash[1]), 'inbox');
+})();
+</script>
+</body>
+</html>

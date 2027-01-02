@@ -9,150 +9,47 @@ An invoice-approval workflow where **AI reads, code decides, humans own risk**: 
 decision is made by deterministic validation, ordered policy rules — and only genuinely risky
 invoices reach a human reviewer, with the full evidence side-by-side.
 
-> FastAPI · Streamlit · SQLite · PyMuPDF · Tesseract OCR · Ollama (live or mock) · pytest
+> FastAPI · Ledger Room UI (single-file HTML/CSS/JS) · SQLite · PyMuPDF · Tesseract OCR · Ollama (live or mock) · pytest
 
-
-## Demo Video
-
-[![DocFlow Document Intelligence Demo](https://img.youtube.com/vi/C2iYbkT2brU/0.jpg)](https://youtu.be/C2iYbkT2brU)
-
-## What This Project Demonstrates
-
-- **Document intelligence** — PDF text-layer extraction (PyMuPDF) with a Tesseract OCR fallback
-  for image-only scans; structured LLM field extraction with a **confidence score per field**
-- **Deterministic decision core** — 9 validation checks, two-way/three-way PO matching, and the
-  ordered policy rules R001–R008, all pure Python with **zero LLM imports**
-- **Human-in-the-loop approval** — evidence-first reviewer UI (document, fields, checks, rule
-  reasons side-by-side) with approve / reject / request-info / correct-and-resubmit actions
-- **Append-only audit trail** — every pipeline stage appends an event; the UI's workflow strips
-  are rendered *from* the audit events, so the picture can never disagree with the database
-- **Measurable evaluation** — a 6-level eval harness over 10 invoice scenarios with a
-  risk-weighted error score (critical fields ×5)
-
-## Why This Project Exists
-
-Demonstrates a production-style document AI workflow where the LLM reads and extracts, but
-deterministic validation and policy rules make the financial decisions — with humans owning the
-risk through review gates. LLMs are excellent readers and unreliable judges: a confident wrong
-answer on a ¥1M payment is expensive, so the extraction LLM here has no authority over thresholds,
-approvals, or fraud calls. The same pattern generalizes to contract review, insurance claims, and
-clinical prior authorization.
-
-## Architecture
-
-```text
-                INVOICE (.pdf, even image-only)
-                          ↓
-              PyMuPDF text load (quality-graded)
-                          ↓
-              AI Field Extraction (Ollama or mock)
-                structured JSON + per-field confidence
-                          ↓
-        ┌─────────────────┴─────────────────┐
-        ↓                                   ↓
- Vendor Validation (9 checks)    Line-Item Arithmetic (recomputed in code)
-        ↓                                   ↓
-        └─────────────────┬─────────────────┘
-                          ↓
-              Invoice ↔ PO Match (two-way + AI line map, code-verified)
-                          ↓
-              Optional Goods-Receipt Match (three-way)
-                          ↓
-              Deterministic Policy Engine (R001–R008, first trigger wins)
-                          ↓
-              ┌───────────┴───────────┐
-              ↓                       ↓
-        AUTO_APPROVE          HUMAN_REVIEW / EXCEPTION / REJECT
-              (¥<100k green)          ↓
-                          Human Reviewer (Streamlit, evidence-first)
-                          ↓
-              Systems of Record (SQLite) + append-only Audit Trail
-```
-
-The **policy engine is a pure function** of (validation report, match report, extracted invoice)
-— unit-tested without any AI. The **only AI component is extraction** (`app/extraction/`): an
-OpenAI-compatible LLM call that returns structured JSON; the LLM never touches the database and
-never decides anything financial.
-
-## Workflow
-
-1. **Upload → pipeline runs**: `received → extracted → validated → matched → policy_decided → outcome`,
-   each stage updating invoice status and appending an audit event before the next begins
-2. **Automatic exits**: clean invoices under ¥100k auto-approve (R008); duplicates are rejected
-   *pre-insert* (R001) — the block event lands on the original invoice, no orphan rows
-3. **Human loop** (only for risk): reviewer sees the document, extracted fields, all 9 checks,
-   the match report and the exact fired rule — then approves, rejects, requests info, or corrects
-   a field (corrections re-enter the pipeline **from validation**, corrected fields get confidence
-   1.0, the rest keep their original scores — no confidence laundering)
-
-## Policy Engine — R001–R008 (ordered, first trigger wins as the decision; all triggered rules collected into `reasons[]`)
-
-| Rule | Trigger | Decision |
-|---|---|---|
-| R001 | same vendor + invoice number already recorded | **REJECT** (blocked pre-insert) |
-| R002 | bank account ≠ vendor master | **HUMAN_REVIEW** (mandatory) |
-| R003 | PO number not found | **EXCEPTION** |
-| R004 | any FAIL / MISMATCH check | **EXCEPTION** |
-| R005 | any critical-field confidence < 0.6 | **HUMAN_REVIEW** |
-| R006 | total > ¥1,000,000 | **FINANCE_REVIEW** |
-| R007 | total ≥ ¥100,000 | **MANAGER_REVIEW** |
-| R008 | everything green, < ¥100,000 | **AUTO_APPROVE** |
-
-Thresholds, tolerances and the confidence floor are deterministic `.env` settings the LLM never
-sees.
-
-## Technology Stack
-
-| Area | Technology |
-|---|---|
-| LLM extraction | OpenAI-compatible client → Ollama (`gpt-oss:120b`), live **or** mock mode |
-| Backend | FastAPI (8 routes) + Pydantic v2 wire models |
-| Reviewer UI | Streamlit (thin `requests` client — zero DB access) |
-| Documents | PyMuPDF (text layer + rasterization), pytesseract + Pillow (optional OCR) |
-| Storage | SQLite (vendors, POs, receipts, invoices, exceptions, reviews, audit_events) |
-| Testing | pytest — 101 passed, 1 skipped (the skipped test needs a live LLM) |
-
-Mock-first by design: `.env` ships `EXTRACTION_MODE=mock`, which replays each sample's
-ground-truth JSON — the whole pipeline (validation → matching → policy → review) runs and is
-tested with **zero LLM dependency**; flip one env var for live Ollama.
 
 ## Demo
 
-Screenshots from a real run of the shipped app (FastAPI + Streamlit reviewer). The sidebar sets the
-API address and the reviewer's name — the name gates the action buttons, because *who approved
-what* is part of the audit record.
+Screenshots from the shipped **DocFlow Ledger Room** UI (`ui/index.html`), served by the same FastAPI app as the API at `/` — a plum sidebar with Review inbox / All invoices / Upload invoice, a KPI strip, a clickable invoice ledger and an evidence-first case file. Type your reviewer name in the sidebar before approving or rejecting; the Upload dialog can replay any shipped sample PDF.
 
-**All Invoices** — every scenario's final status at a glance: approved (d1, d4, d10), rejected
-(d2, d8), auto-approved (d9 — never entered the inbox), info-requested (d5), finance-parked (d7):
+**Overview** — the Review inbox landing page with KPI strip and empty state:
 
-![All Invoices page with per-invoice statuses](docs/screenshots/ui_allinvoices.png)
+![DocFlow Ledger Room overview](docs/screenshots/00_overview.png)
 
-**Decision banner + workflow strips** — invoice d2 (billed 150, PO says 100) shows the fired rule,
-the reasons list, and two strips rendered from the audit events: 🤖 robot steps all green, 🧍
-human loop ending at **rejected**:
+**All invoices** — every scenario's final status on one ledger, with status filter chips:
 
-![Quantity-mismatch decision banner with workflow strips](docs/screenshots/ui_review_banner.png)
+![All invoices ledger](docs/screenshots/ui_allinvoices.png)
 
-**Evidence-first review** — the reviewer never reads a raw PDF and guesses: document and extracted
-fields on one side, all 9 validation checks and the match report on the other:
+**Decision stamp + workflow strips** — invoice d2 (billed 150, PO says 100) shows policy decision `EXCEPTION · R004-mismatch`, reasons, pipeline and human-loop strips:
 
-![Evidence panel: document, extracted fields, validation checks](docs/screenshots/ui_review_evidence.png)
+![Quantity-mismatch decision case file](docs/screenshots/ui_review_banner.png)
 
-**Invoice vs PO — per line** — the exact mismatch, side by side: Product A 🚨 150 vs 100, Product
-B ✅ 150 vs 150:
+**Evidence-first case file** — original document preview, extracted fields with per-field confidence, all validation and match checks:
+
+![Evidence panel with extracted fields and checks](docs/screenshots/ui_review_evidence.png)
+
+**Invoice vs PO — per line** — the exact mismatch side by side: Product A 150 vs 100, Product B matches:
 
 ![Per-line invoice vs PO comparison table](docs/screenshots/ui_review_mismatch_table.png)
 
-**Human loop on the missing-PO exception (d5)** — the strip parks at *info_requested* until the
-real PO number arrives:
+**Missing-PO exception (d5)** — policy decision `EXCEPTION · R003-missing-po` parked in review; request info from the action card:
 
-![Missing-PO exception parked at info_requested](docs/screenshots/ui_review_missing_po_banner.png)
+![Missing-PO exception detail](docs/screenshots/ui_review_missing_po_banner.png)
 
-- **Exception inbox** lists only invoices waiting on a human — safe small invoices never appear
-- **Audit timeline** expander: one timestamped event per stage, replayable months later
+**Duplicate blocked (d3)** — R001 rejects a duplicate invoice pre-insert; the upload dialog reports the result without creating a row:
+
+![Duplicate invoice rejected in upload dialog](docs/screenshots/ui_duplicate_blocked.png)
+
+- **Review inbox** lists only open exceptions waiting on a human — safe small invoices never appear
+- **Upload invoice** modal accepts any PDF and offers one-click replay of the shipped samples
+- **Audit trail** shows one timestamped event per stage with expandable payloads, replayable months later
 
 **Full guide:** [`userguide.html`](./userguide.html) — 4-tab walkthrough (pitch, non-technical,
-technical, glossary). **Scenario walkthroughs:** [`demo_script.md`](./demo_script.md);
+technical, glossary) with the new UI screenshots. **Scenario walkthroughs:** [`demo_script.md`](./demo_script.md);
 step-by-step test matrix: [`howtotest.md`](./howtotest.md).
 
 ## Sample documents (data/invoices/, 10 scenarios)
@@ -183,11 +80,12 @@ copy .env.example .env    # then paste your Ollama key (or keep EXTRACTION_MODE=
 # eval harness: 10 scenarios through the real pipeline → evaluation/report.md + results.json
 .venv/Scripts/python.exe -m evaluation.run_eval
 
-# API (terminal 1) — seed the DB first if data/docflow.db is missing
+# API + Ledger Room UI (single server) — seed the DB first if data/docflow.db is missing
 .venv/Scripts/python.exe -c "import app.db; app.db.seed('data/docflow.db')"
 .venv/Scripts/python.exe -m uvicorn app.api.main:app --port 8000
+#    → open http://localhost:8000 · type your reviewer name in the sidebar
 
-# reviewer UI (terminal 2)
+# legacy Streamlit reviewer (optional, separate terminal)
 .venv/Scripts/python.exe -m streamlit run ui/reviewer.py
 
 # tests
@@ -240,7 +138,7 @@ production performance claims.
 
 ```text
 app/           ingest, extraction, validation, matching, policy, workflow, audit, api
-ui/            Streamlit reviewer (thin API client, zero DB access)
+ui/            Ledger Room UI (index.html, served at /) + legacy Streamlit reviewer.py (optional)
 data/          sample invoices + ground truth (DB & uploads are gitignored, created at runtime)
 evaluation/    6-level eval harness → report.md + results.json
 tests/         pytest per phase (conftest regenerates samples)

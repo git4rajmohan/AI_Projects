@@ -133,7 +133,7 @@
 <header>
   <div class="head-inner">
     <h1>🧾 DocFlow — Invoice Approval Engine — AI Reads, Code Decides, Humans Own the Risk</h1>
-    <p class="sub">FastAPI + Streamlit + SQLite + Ollama (mock/live): an invoice PDF goes in — even a pure image
+    <p class="sub">FastAPI + Ledger Room UI + SQLite + Ollama (mock/live): an invoice PDF goes in — even a pure image
     scan — and a deterministic pipeline reads it (OCR fallback), verifies every number against the vendor
     master and purchase orders, applies eight ordered approval rules, and routes only genuinely risky
     invoices to a human reviewer with the full evidence side-by-side. Every step lands in an append-only
@@ -308,37 +308,39 @@
 
   <h2>What the reviewer sees</h2>
   <p>
-    The screenshots below are from a real run of the shipped app: the FastAPI backend on one port, the
-    Streamlit reviewer on another. The sidebar sets the API address and the reviewer's name — the name
-    gates the action buttons, because <em>who</em> approved what is part of the audit record.
+    The screenshots below are from the shipped <strong>DocFlow Ledger Room</strong> UI (<code>ui/index.html</code>),
+    served by the same FastAPI app as the API at <code>http://localhost:8000</code>. A plum sidebar switches between
+    <strong>Review inbox</strong>, <strong>All invoices</strong> and <strong>Upload invoice</strong>; the reviewer name is entered
+    in the sidebar and gates the action buttons, because <em>who</em> approved what is part of the audit record.
+    The upload dialog replays shipped sample PDFs so the whole workflow can be tried without hunting for files.
   </p>
 
   <h3>The inbox — only exceptions, nothing else</h3>
   <p>
-    The <strong>Exception Inbox</strong> lists exactly the invoices waiting on a human: each row shows
-    the invoice, its decision banner (<code>EXCEPTION</code>, <code>HUMAN_REVIEW</code>,
-    <code>FINANCE_REVIEW</code>…), the rule that fired, and the reasons. Safe invoices (like
-    <code>d9_small</code>) never appear here — they were auto-approved the moment they were uploaded.
-    The <i>Review invoice</i> picker opens any invoice's full evidence page.
+    The <strong>Review inbox</strong> lists exactly the invoices waiting on a human: each card shows the invoice,
+    the exception reason, amount and status. Safe invoices (like <code>d9_small</code>) never appear here — they
+    were auto-approved the moment they were uploaded. The KPI strip at the top counts open exceptions, in-review,
+    auto-approved, approved and rejected invoices; the <strong>All invoices</strong> ledger below shows every
+    invoice with filter chips and opens any invoice's full evidence page when clicked.
   </p>
   <figure class="figure-img">
-    <img src="data:image/png;base64,{{B64_ui_allinvoices}}" alt="DocFlow reviewer inbox">
-    <figcaption>Figure 1 — The reviewer's landing page: exception inbox on the left, API + reviewer identity in the sidebar.</figcaption>
+    <img src="data:image/png;base64,{{B64_ui_allinvoices}}" alt="DocFlow Ledger Room — All invoices">
+    <figcaption>Figure 1 — The All invoices ledger: KPI cards, status filters and every scenario's final status; click a row for the evidence case file.</figcaption>
   </figure>
 
   <h3>One exception, end to end: the missing PO</h3>
   <p>
-    Invoice <code>d5_missing_po</code> references <code>PO-99999</code>, which doesn't exist. The banner
-    says <code>status: info_requested · decision: EXCEPTION · rule R003-missing-po</code>. Below it, two
-    workflow strips tell the whole story at a glance: the top strip (🤖 robot steps) is fully green —
-    the machine work is done; the bottom strip (🧍 human steps) parks at <code>info_requested</code>.
-    The evidence panel shows the original document next to the extracted fields, all nine validation
-    checks, the match report (<code>po_exists: NOT_FOUND</code>), and the raised exception. The reviewer
-    asks procurement for the real PO and hits <b>❓ Request Info</b>.
+    Invoice <code>d5_missing_po</code> references <code>PO-99999</code>, which doesn't exist. The decision
+    stamp reads <code>EXCEPTION · R003-missing-po</code>, with the reasons listed beside it. Below it, two
+    workflow strips tell the whole story at a glance: the pipeline strip is complete and the human-loop
+    strip shows the invoice parked <code>in_review</code>. The evidence panels show the original document
+    preview next to the extracted fields with per-field confidence, all nine validation checks, the match
+    report (<code>po_exists: NOT_FOUND</code>), the line-by-line invoice vs PO table and the audit trail.
+    The reviewer asks procurement for the real PO and hits <b>Request info</b> in the action card.
   </p>
   <figure class="figure-img">
-    <img src="data:image/png;base64,{{B64_ui_review_missing_po}}" alt="Missing-PO exception detail" style="max-width:900px">
-    <figcaption>Figure 2 — Evidence-first review: document, extracted fields, 9 validation checks, match report and the Act buttons on one page.</figcaption>
+    <img src="data:image/png;base64,{{B64_ui_review_missing_po}}" alt="Missing-PO exception detail in the Ledger Room UI" style="max-width:900px">
+    <figcaption>Figure 2 — Evidence-first case file: policy decision stamp, workflow strips, document preview, extracted fields, 9 validation checks and match report.</figcaption>
   </figure>
 
   <h3>A real mismatch, rejected</h3>
@@ -350,7 +352,7 @@
   </p>
   <figure class="figure-img">
     <img src="data:image/png;base64,{{B64_ui_review_mismatch}}" alt="Quantity mismatch detail, rejected" style="max-width:900px">
-    <figcaption>Figure 3 — Quantity mismatch caught by code, decided by a human, recorded forever.</figcaption>
+    <figcaption>Figure 3 — Quantity mismatch caught by code: invoice vs PO per line (Product A 150 vs 100) beside validation and match checks; the reviewer rejects and the decision is recorded forever.</figcaption>
   </figure>
 
   <div class="note ok">
@@ -380,8 +382,7 @@
 
   <h2>Try every scenario yourself (10 minutes)</h2>
   <div class="card">
-    <p><b>Setup:</b> start the API and the UI (commands in the Technical Guide), type your name in the
-    <i>Reviewer name</i> box. Then upload each file from <code>data/invoices/</code> and watch what happens:</p>
+    <p><b>Setup:</b> start the app (commands in the Technical Guide) and open <code>http://localhost:8000</code> — the Ledger Room UI is served by the same FastAPI app. Type your name in the <i>Reviewer name</i> box in the sidebar. Use <b>Upload invoice</b> to replay any sample below, or upload files from <code>data/invoices/</code>:</p>
     <table>
       <tr><th>Upload this</th><th>What you'll see</th><th>Your move</th></tr>
       <tr><td><code>d1_normal.pdf</code></td><td>¥850k normal invoice → manager review band</td><td>Approve it</td></tr>
@@ -395,7 +396,7 @@
       <tr><td><code>d9_small.pdf</code></td><td>¥60k, everything green → <b>auto-approved, no human at all</b></td><td>Nothing — already done</td></tr>
       <tr><td><code>d10_scanned.pdf</code></td><td>A pure image (no text!) → the robot <b>reads it with OCR</b></td><td>Approve</td></tr>
     </table>
-    <p>💡 Already processed one? Open it → <b>🗑️ Delete record (re-test)</b> → upload again fresh.</p>
+    <p>💡 Already processed one? Open it → <b>Delete record</b> → upload again fresh.</p>
   </div>
 
   <h2>Reviewer actions — what each button does</h2>
@@ -413,7 +414,7 @@
       <li><strong>Enter your reviewer name first</strong> — action buttons stay locked until the sidebar knows who you are</li>
       <li><strong>Read the reasons list</strong> — the banner's reasons[] is the exact logic chain that produced the decision</li>
       <li><strong>Use the line table</strong> — invoice vs PO per line is where mismatches are obvious</li>
-      <li><strong>Open the Audit timeline expander</strong> — one event per stage, timestamped, replayable</li>
+      <li><strong>Open the Audit trail panel</strong> — one event per stage, timestamped, replayable</li>
     </ul>
   </div>
   <div class="note warn">
@@ -462,11 +463,11 @@
 
   <h2>System overview</h2>
   <p>
-    DocFlow is a <strong>three-process demo with one honest boundary</strong>: a FastAPI app owns all
-    business logic and persistence, a Streamlit page is a thin <code>requests</code> client that could
-    run on a different host, and SQLite holds the systems of record. The only AI component is
-    extraction — an OpenAI-compatible LLM call (Ollama, live or mocked) that returns structured JSON
-    with per-field confidence. Everything downstream is deterministic Python.
+    DocFlow keeps <strong>one honest boundary</strong>: a FastAPI app owns all business logic, persistence and
+    serves the single-file <strong>Ledger Room UI</strong> (<code>ui/index.html</code>) at <code>/</code>, while SQLite holds
+    the systems of record. The legacy Streamlit reviewer (<code>ui/reviewer.py</code>) remains an optional thin
+    API client. The only AI component is extraction — an OpenAI-compatible LLM call (Ollama, live or mocked)
+    that returns structured JSON with per-field confidence. Everything downstream is deterministic Python.
   </p>
 
   <figure class="diagram">
@@ -478,9 +479,9 @@
       </defs>
 
       <rect x="30" y="20" width="380" height="100" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
-      <text x="220" y="46" text-anchor="middle" fill="#334155" font-size="13" font-weight="bold">🖥️ ui/reviewer.py — Streamlit</text>
-      <text x="220" y="66" text-anchor="middle" fill="#475569" font-size="10.5">thin requests client — zero DB access</text>
-      <text x="220" y="82" text-anchor="middle" fill="#475569" font-size="10.5">Exception Inbox · All Invoices + Upload</text>
+      <text x="220" y="46" text-anchor="middle" fill="#334155" font-size="13" font-weight="bold">🖥️ ui/index.html — Ledger Room UI</text>
+      <text x="220" y="66" text-anchor="middle" fill="#475569" font-size="10.5">served by FastAPI at / — same-origin fetch, zero DB access</text>
+      <text x="220" y="82" text-anchor="middle" fill="#475569" font-size="10.5">Review inbox · All invoices · Upload + sample replay</text>
       <text x="220" y="100" text-anchor="middle" fill="#64748b" font-size="9">evidence-first detail page · action buttons gated by reviewer name</text>
 
       <rect x="570" y="20" width="380" height="100" rx="10" fill="#e8effd" stroke="#2563eb" stroke-width="2"/>
@@ -689,7 +690,8 @@
       <tr><th>Package</th><th>Purpose</th></tr>
       <tr><td><code>fastapi</code> + <code>uvicorn</code></td><td>typed API wire, 8 routes, TestClient coverage</td></tr>
       <tr><td><code>pydantic v2</code></td><td>ExtractedInvoice / ValidationReport / MatchReport / PolicyDecision models</td></tr>
-      <tr><td><code>streamlit</code></td><td>reviewer UI (thin client — only <code>requests</code>, no DB imports)</td></tr>
+      <tr><td><code>ui/index.html</code></td><td>DocFlow Ledger Room UI (single-file HTML/CSS/JS served by FastAPI; no extra service)</td></tr>
+      <tr><td><code>streamlit</code></td><td>legacy Streamlit reviewer (<code>ui/reviewer.py</code>, optional thin client)</td></tr>
       <tr><td><code>pymupdf</code></td><td>PDF text layer + rasterization of image-only pages</td></tr>
       <tr><td><code>pytesseract</code> + Pillow</td><td>OCR fallback (pip extras; app degrades gracefully without the binary)</td></tr>
       <tr><td><code>openai</code> client</td><td>OpenAI-compatible extraction endpoint (Ollama live / mock replay)</td></tr>
@@ -715,7 +717,9 @@
 ├── evaluation/run_eval.py    # 6-level harness → report.md + results.json
 ├── tests/                    # 101 passed, 1 skipped
 ├── tools/make_sample_invoices.py
-├── ui/reviewer.py            # Streamlit evidence-first reviewer
+├── ui/index.html             # DocFlow Ledger Room UI (served at /)
+├── ui/reviewer.py            # legacy Streamlit evidence-first reviewer (optional)
+├── Dockerfile                # single-container API + UI for VPS demos
 ├── userguide.html            # this guide
 └── requirements.txt</code></pre>
   </div>
@@ -733,13 +737,13 @@
 .venv\Scripts\python.exe -m evaluation.run_eval
 #    → evaluation/report.md + results.json (accuracy, recall, false approvals, latency)
 
-# 4. API (seed the DB first if data/docflow.db is missing)
+# 4. API + Ledger Room UI (seed the DB first if data/docflow.db is missing)
 .venv\Scripts\python.exe -c "import app.db; app.db.seed('data/docflow.db')"
 .venv\Scripts\python.exe -m uvicorn app.api.main:app --port 8000
+#    → open http://localhost:8000 · type your reviewer name in the sidebar
 
-# 5. Reviewer UI (separate terminal)
-.venv\Scripts\python.exe -m streamlit run ui/reviewer.py
-#    → open http://localhost:8501 · set API base http://127.0.0.1:8000 · type your reviewer name</pre></code></pre>
+# 5. Legacy Streamlit reviewer (optional, separate terminal)
+.venv\Scripts\python.exe -m streamlit run ui/reviewer.py</pre></code></pre>
     <div class="note ok">
       🧪 <strong>Verification:</strong> upload <code>d9_small.pdf</code> — it should flash through the
       robot strip and end <code>auto_approved</code> without ever entering the inbox. Upload
@@ -835,7 +839,7 @@
 </main>
 
 <footer>
-  DocFlow — Invoice Approval Engine · FastAPI + Streamlit + SQLite + Ollama · docs updated 2026-09-16
+  DocFlow — Invoice Approval Engine · FastAPI + Ledger Room UI + SQLite + Ollama · docs updated 2027-01-02
 </footer>
 
 <script>
